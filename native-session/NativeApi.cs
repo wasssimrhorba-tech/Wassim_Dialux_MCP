@@ -86,7 +86,7 @@ internal sealed class NativeApi
         }
     }
 
-    private object Transact(Func<object?> operation)
+    internal object Transact(Func<object?> operation)
     {
         if (!roots.TryGetValue("project_manager", out object? projectManager)) throw new InvalidOperationException("The original ProjectMgr is not available.");
         Type extension = LoadedType("Dial.Dialux.ProjectData.Utilities.ProjectManagerExtensions");

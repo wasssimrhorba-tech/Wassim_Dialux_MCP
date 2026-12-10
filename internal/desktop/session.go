@@ -18,21 +18,23 @@ import (
 
 // NativeSessionCall addresses real objects in a dedicated running evo process.
 type NativeSessionCall struct {
-	PID            int      `json:"pid" jsonschema:"Actual evo PID returned by dialux_session_start"`
-	Operation      string   `json:"operation" jsonschema:"ping, status, describe, get, set, invoke, construct, screenshot, or export_report"`
-	Path           string   `json:"path,omitempty" jsonschema:"Native root/property chain, such as project_manager.Project or @1.Property. Invoke uses the final segment as method name"`
-	Arguments      []any    `json:"arguments,omitempty" jsonschema:"Original CLR method or constructor arguments; use {\"$ref\":\"@1\"} for an inspected native object"`
-	Value          any      `json:"value,omitempty" jsonschema:"Original property or field value for set"`
-	ParameterTypes []string `json:"parameter_types,omitempty" jsonschema:"Exact full CLR parameter type names to select an overload"`
-	TypeName       string   `json:"type_name,omitempty" jsonschema:"Full original vendor CLR type for construct or static invoke"`
-	Transaction    bool     `json:"transaction,omitempty" jsonschema:"Execute mutation inside the original DIALux project transaction"`
-	OutputPath     string   `json:"output_path,omitempty" jsonschema:"New PNG for screenshot or new PDF for export_report"`
-	Width          int      `json:"width,omitempty" jsonschema:"Original screenshot width, 64..8192; default 1600"`
-	Height         int      `json:"height,omitempty" jsonschema:"Original screenshot height, 64..8192; default 1000; maximum 32 million pixels"`
-	ReportMode     string   `json:"report_mode,omitempty" jsonschema:"Optional original native ReportMode enum name"`
-	SnapshotOffset int      `json:"offset,omitempty"`
-	SnapshotLimit  int      `json:"limit,omitempty"`
-	TimeoutSeconds int      `json:"timeout_seconds,omitempty" jsonschema:"IPC deadline 1..240 seconds, default 60. A timeout does not undo a native operation"`
+	PID              int      `json:"pid" jsonschema:"Actual evo PID returned by dialux_session_start"`
+	Operation        string   `json:"operation" jsonschema:"ping, status, describe, get, set, invoke, construct, screenshot, or export_report"`
+	Path             string   `json:"path,omitempty" jsonschema:"Native root/property chain, such as project_manager.Project or @1.Property. Invoke uses the final segment as method name"`
+	Arguments        []any    `json:"arguments,omitempty" jsonschema:"Original CLR method or constructor arguments; use {\"$ref\":\"@1\"} for an inspected native object"`
+	Value            any      `json:"value,omitempty" jsonschema:"Original property or field value for set"`
+	ParameterTypes   []string `json:"parameter_types,omitempty" jsonschema:"Exact full CLR parameter type names to select an overload"`
+	TypeName         string   `json:"type_name,omitempty" jsonschema:"Full original vendor CLR type for construct or static invoke"`
+	Transaction      bool     `json:"transaction,omitempty" jsonschema:"Execute mutation inside the original DIALux project transaction"`
+	OutputPath       string   `json:"output_path,omitempty" jsonschema:"New PNG for screenshot or new PDF for export_report"`
+	Width            int      `json:"width,omitempty" jsonschema:"Original screenshot width, 64..8192; default 1600"`
+	Height           int      `json:"height,omitempty" jsonschema:"Original screenshot height, 64..8192; default 1000; maximum 32 million pixels"`
+	ReportMode       string   `json:"report_mode,omitempty" jsonschema:"Optional original native ReportMode enum name"`
+	SnapshotOffset   int      `json:"offset,omitempty"`
+	SnapshotLimit    int      `json:"limit,omitempty"`
+	RoomID           int64    `json:"-"`
+	ProfileReference string   `json:"-"`
+	TimeoutSeconds   int      `json:"timeout_seconds,omitempty" jsonschema:"IPC deadline 1..240 seconds, default 60. A timeout does not undo a native operation"`
 }
 
 func (d Desktop) StartNativeSession(ctx context.Context, root, project string, startupSeconds int) (map[string]any, error) {
@@ -179,7 +181,7 @@ func (d Desktop) CallNativeSession(ctx context.Context, root string, in NativeSe
 		return nil, errors.New("pid must identify a started native evo session")
 	}
 	switch in.Operation {
-	case "ping", "status", "describe", "get", "set", "invoke", "construct", "screenshot", "export_report", "project_snapshot":
+	case "ping", "status", "describe", "get", "set", "invoke", "construct", "screenshot", "export_report", "project_snapshot", "set_room_profile":
 	default:
 		return nil, errors.New("unsupported native session operation")
 	}
@@ -209,8 +211,10 @@ func (d Desktop) CallNativeSession(ctx context.Context, root string, in NativeSe
 	defer stop()
 	payload, err := json.Marshal(struct {
 		*NativeSessionCall
-		Value any `json:"value"`
-	}{&in, in.Value})
+		Value            any    `json:"value"`
+		RoomID           int64  `json:"room_id,omitempty"`
+		ProfileReference string `json:"profile_reference,omitempty"`
+	}{NativeSessionCall: &in, Value: in.Value, RoomID: in.RoomID, ProfileReference: in.ProfileReference})
 	if err != nil {
 		return nil, err
 	}

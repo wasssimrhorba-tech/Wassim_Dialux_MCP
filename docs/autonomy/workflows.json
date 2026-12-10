@@ -16,7 +16,8 @@
     "ready_status": "ready",
     "block_unready_stage": true,
     "contract_mismatch_posture": "independent_read_only_diagnostics",
-    "reuse_requires_unchanged": ["input_sha256", "scope_revision", "tool_schema_sha256", "vendor_build", "calculation_basis_and_scope"],
+    "reuse_requires_unchanged": ["input_sha256", "scope_revision", "tool_schema_sha256", "vendor_build", "calculation_basis_and_scope", "result_artifact_sha256", "qa_record_sha256", "qa_record.calculation_basis_sha256"],
+    "result_evidence_reference": "docs/autonomy/result-evidence.md",
     "suppress_reuse_when_outcome_unknown": true
   },
   "stages": [
@@ -58,16 +59,18 @@
       "requires_stages": ["inventory", "design"],
       "approval_action": "run_calculation",
       "routes": [
+        { "tool": "dialux_check_reuse", "access": "read", "when": "Compare a reviewed saved result and current basis before starting duplicate native work. If unavailable, independently verify the same evidence manually." },
         { "tool": "dialux_prepare_native", "access": "project_copy_write", "when": "Use only the qualified isolated workflow with explicit inputs and a new EVO output." },
         { "tool": "dialux_session_start", "access": "session_start", "when": "Use the authorized copy for a qualified desktop calculation." },
         { "tool": "dialux_session_call", "access": "session_read", "operations": ["status", "describe", "get"] },
+        { "tool": "dialux_set_room_profile", "access": "project_copy_write", "when": "Assign an approved EN 12464-1:2021 office reference to the identified room. Verify native readback and recheck the calculation basis before reusing any results." },
         { "tool": "dialux_session_call", "access": "project_copy_write", "operations": ["invoke"], "when": "Use separately qualified original calculation and save entry points for the intended build and mode." },
         { "tool": "dialux_project_snapshot", "access": "session_read", "when": "Record scene and result-state evidence. Check actual values and coverage through matching native evidence." },
         { "tool": "dialux_check_results", "access": "read" },
         { "tool": "dialux_check_export", "access": "cache", "when": "Supported licensed UNE PDF and matching DWG/DXF export with known scope." }
       ],
-      "exit_evidence": ["Pinned engine build and verified tool contract, verified working copy and backup, current approval.", "Native completion, identified calculation mode and scene, checked result surfaces and recorded missing metrics."],
-      "reuse_when": "Reuse a completed native result only when project, scope, engine, scene, surfaces and calculation settings match."
+      "exit_evidence": ["Pinned engine build and verified tool contract, verified working copy and backup, current approval.", "Native completion, identified calculation mode and scene, checked result surfaces and recorded missing metrics.", "A verified result and QA artifact linked to the exact calculation input basis. For reuse require the QA record calculation_basis_sha256, matching scope and runtime, and an evidence check referencing the saved result digest. Otherwise record the reason code."],
+      "reuse_when": "Consider reuse before launching a new native process. Bind a completed native result and QA artifact to the same declared input, calculation basis and exact requested scope. Check current artifact digests and stop if the prior native outcome is unconfirmed."
     },
     {
       "id": "optimize",
@@ -78,7 +81,7 @@
         { "tool": "dialux_rank_candidates", "access": "read", "when": "The approved objective is minimum installed power and comparable candidates already have scoped QA records." }
       ],
       "exit_evidence": ["Approved objective, edit constraints, checkpoint, candidate and time budget, and stop condition.", "Hashed native evidence and scoped QA for each evaluated candidate on the shared basis. Any recommendation remains for human review."],
-      "reuse_when": "Reapply the calculation reuse conditions for each candidate. Stop on the approved budget, stop criterion or uncertain native state."
+      "reuse_when": "Reapply the calculation evidence gate to the candidate revision and exact scope before a new calculation. Stop on the approved budget, stop criterion or uncertain native state."
     },
     {
       "id": "release",
@@ -98,6 +101,7 @@
     { "condition": "startup_timeout_or_project_not_ready", "allow_mutation": false, "next_action": "Inspect the launched PID, startup diagnostics and project path through status. Avoid duplicate launches while the prior outcome is unknown." },
     { "condition": "isolated_archive_load_failure", "allow_mutation": false, "next_action": "Record the error and try authorized desktop observation of a copy. Verify saved results independently." },
     { "condition": "native_timeout_or_unknown_outcome", "allow_mutation": false, "next_action": "Inspect live state and destination. Wait or escalate while the previous operation may still run." },
+    { "condition": "stale_or_unverified_result", "allow_mutation": false, "next_action": "Classify the change. Check exact basis and artifact integrity. Continue through the calculate gate and use an approved copy if a fresh calculation is required." },
     { "condition": "missing_or_empty_report_results", "allow_mutation": false, "next_action": "Check completion, scene, scope, surfaces and selected pages. Any necessary recalculation must pass the calculate gate on a copy." },
     { "condition": "numeric_divergence_or_failed_save", "allow_mutation": false, "next_action": "Preserve both artifacts and the audit record. Investigate settings and inputs before resuming with a verified copy." }
   ]

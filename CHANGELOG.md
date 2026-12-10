@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.0-preview.2
+
+- Add `dialux_set_room_profile` to select a room by live object ID, assign the matching office profile from the installed EN 12464-1:2021 catalog, and read back the new settings.
+- Add `dialux_check_reuse` to check a saved result against the exact input, calculation basis, scope and hashed QA evidence before repeating a calculation.
+- Extend the runtime contract, workflow routes and evidence documentation for the 24-tool preview.
+
 ## v0.1.0-preview.1
 
 - First source preview as Wassim_Dialux_MCP on Windows x64 and DIALux evo 14.1 build `5.14.1.2`.

@@ -2,11 +2,11 @@
 
 An independent Windows x64 [Model Context Protocol](https://modelcontextprotocol.io/) server for lighting design with DIALux evo 14.1. It reads CAD drawings and PDFs, checks design inputs, generates STF, and runs calculation, rendering and PDF export with the installed DIALux application.
 
-The preview exposes 22 MCP tools, including live project snapshots, staged brief validation and lower-power candidate ranking. The integration is based on [FaintGhost/go-dialux-mcp](https://github.com/FaintGhost/go-dialux-mcp) and uses the official [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). PDF inspection uses embedded PDFium WebAssembly. The server does not require Python at runtime.
+The integration exposes 24 MCP tools, including live snapshots, room utilisation profile assignment, brief validation, result reuse and ranking by installed power. The integration is based on [FaintGhost/go-dialux-mcp](https://github.com/FaintGhost/go-dialux-mcp) and uses the official [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). PDF inspection uses embedded PDFium WebAssembly. The server does not require Python at runtime.
 
 Native operations use the installed original DIALux code through an isolated .NET host or a bridge inside a dedicated evo process. They use no UI Automation, simulated mouse/keyboard input, desktop capture, substitute solver or replacement report renderer. The integration depends on private, build-specific interfaces and is not a vendor-supported automation API.
 
-## First preview
+## Source preview
 
 The scoped reference run covers a synthetic indoor room on build `5.14.1.2`: native calculation, saved archive readback, live snapshot, false-color rendering and native PDF export. Confirm behavior for the exact installation and project scope. The native adapter uses installed DIALux interfaces and normal account entitlements; see [DIALux terms of use](https://evo.support-en.dial.de/support/solutions/articles/9000066308-dialux-terms-of-use).
 
@@ -125,8 +125,10 @@ The check also accepts `-Server <executable-path>` and `-TimeoutSeconds 30`. On 
 | `dialux_session_start` | Start a dedicated original evo process with an in-process API bridge |
 | `dialux_session_call` | Discover and call original objects, use project transactions, export original views and PDF reports |
 | `dialux_project_snapshot` | Inspect a dedicated live project and page room and luminaire inventory with active calculation status |
+| `dialux_set_room_profile` | Assign an office utilisation profile from the installed EN 12464-1:2021 catalog to a room by ID and read back its settings |
 | `dialux_validate_brief` | Check declared project evidence and identify blockers for the next engineering stage |
 | `dialux_rank_candidates` | Rank already calculated and QA-passing variants on the same design basis by installed power |
+| `dialux_check_reuse` | Check a saved result against the exact saved input, calculation basis and scoped QA evidence before recalculating |
 
 The `lighting_design` MCP prompt guides source inspection, missing-input confirmation, requirements, layout, import, calculation and result checks.
 
@@ -159,6 +161,20 @@ Photometry assignment requires all three of `layout_path`, `downlight_ies_path` 
 The isolated host reports `execution_context: isolated_vendor_host` and owns a separate project graph and temporary workspace. It does not acquire an existing desktop project's objects. Saved archives use original model and desktop serializers; native readback uses the paired readers. Model loading, desktop opening, calculation, rendering and report export have separate readiness requirements.
 
 For live application APIs, start `dialux_session_start`, optionally with an existing EVO `path`, and retain its returned PID. It launches the original `DIALux_x64.exe` with a child-only startup hook and a current-user named pipe. Calls run on the application's WPF dispatcher and use its normal settings/licensing. Existing unhooked instances are not attached.
+
+### Set a room's utilisation profile
+
+To correct a report that shows the wrong design targets, first confirm the room's intended use and applicable standard. Open an authorised working copy in a dedicated session and get the room's numeric ID from `dialux_project_snapshot`. For a meeting room under EN 12464-1:2021, send a `dialux_set_room_profile` request with the actual session and room IDs. The example uses placeholders for those two IDs.
+
+```json
+{"pid":12345,"room_id":64,"profile_reference":"34.5.1"}
+```
+
+Use a ready project with DIALux's European EN 12464-1:2021 template already active and wait for any running calculation to finish. The tool looks up an office reference in the installed DIALux catalog and reads the applied profile back from the room.
+
+Check the returned settings and confirm the workplane, maintenance assumptions and calculation scope. If `requires_recalculation_before_verification` is true, run the original calculation for the intended scope and verify completion before exporting a fresh report. Confirm the utilisation profile, target values and calculated values on the relevant report page. Save the working copy separately to keep the applied profile after closing DIALux. Use the [calculation and export workflow](docs/autonomy/workflow.md#calculation-optimization-and-export) for the evidence checks.
+
+### Inspect and call original APIs
 
 Begin with `operation: "status"` or `"describe"`, inspect actual roots/members, and use exact `parameter_types` for ambiguous overloads. A minimal read request is:
 

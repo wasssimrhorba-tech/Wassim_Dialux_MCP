@@ -65,6 +65,7 @@ func New(cfg Config) *mcp.Server {
 	addNativeRenderTool(s, cfg)
 	addNativeSessionTools(s, cfg)
 	addProjectSnapshot(s, cfg)
+	addRoomProfile(s, cfg)
 	addAutonomyTools(s)
 	app := desktop.Desktop{Executable: cfg.DIALuxPath}
 	resolve := func(p string) (string, error) {

@@ -14,6 +14,11 @@
       "type": "string",
       "minLength": 1
     },
+    "calculation_basis_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$",
+      "description": "Required when evaluating saved-result reuse. Match the exact reviewed calculation basis digest."
+    },
     "scope_revision": {
       "type": "string",
       "minLength": 1

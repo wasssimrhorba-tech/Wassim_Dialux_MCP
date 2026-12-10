@@ -22,10 +22,7 @@ internal static class NativeProjectSnapshot
     internal static object Run(IReadOnlyDictionary<string, object> roots, JsonElement request)
     {
         var manager = roots["project_manager"];
-        var factory = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "Dialux.ProjectData.Factory");
-        string? build = factory?.GetName().Version?.ToString();
-        if (build != VerifiedBuild)
-            throw new NotSupportedException($"Project snapshot requires DIALux assembly build {VerifiedBuild}; found {build ?? "unknown"}.");
+        string build = RequireVerifiedBuild("Project snapshot");
 
         var offset = ReadNumber(request, "offset", 0, 0, int.MaxValue);
         var limit = ReadNumber(request, "limit", 50, 1, 200);
@@ -42,7 +39,7 @@ internal static class NativeProjectSnapshot
             ?? throw new InvalidOperationException("DIALux scene calculation manager is unavailable.");
         var activeScene = NativeApi.ReadMember(calculationManager, "ActiveLightScene");
         var objects = Collection(objectManager, "InstanceObjects").ToArray();
-        var rooms = objects.Where(o => Implements(o, "ISpace") && NativeApi.ReadMember(o, "IsRoom") is true).OrderBy(Id).ToArray();
+        var rooms = objects.Where(IsRoom).OrderBy(Id).ToArray();
         var fixtures = objects.Where(o => Implements(o, "ILuminaireElement")).OrderBy(Id).ToArray();
         long end = (long)offset + limit;
         return new
@@ -92,11 +89,20 @@ internal static class NativeProjectSnapshot
         return value;
     }
 
-    private static IEnumerable<object> Collection(object owner, string name) =>
+    internal static string RequireVerifiedBuild(string operation)
+    {
+        var factory = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "Dialux.ProjectData.Factory");
+        string? build = factory?.GetName().Version?.ToString();
+        return build == VerifiedBuild ? build
+            : throw new NotSupportedException($"{operation} requires DIALux assembly build {VerifiedBuild}; found {build ?? "unknown"}.");
+    }
+
+    internal static IEnumerable<object> Collection(object owner, string name) =>
         (NativeApi.ReadMember(owner, name) as IEnumerable ?? throw new InvalidOperationException($"DIALux collection {name} is unavailable.")).Cast<object>();
 
+    internal static bool IsRoom(object value) => Implements(value, "ISpace") && NativeApi.ReadMember(value, "IsRoom") is true;
     private static bool Implements(object value, string name) => value.GetType().GetInterface(InstanceTypes + name) != null;
-    private static long Id(object value) => NativeApi.ReadMember(value, "ObjectId") is long id
+    internal static long Id(object value) => NativeApi.ReadMember(value, "ObjectId") is long id
         ? id : throw new InvalidOperationException("DIALux object has no Int64 ObjectId.");
 
     private static double[]? Position(object value)

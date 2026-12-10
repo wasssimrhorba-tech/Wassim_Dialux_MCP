@@ -5,10 +5,46 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"regexp"
 
 	"github.com/FaintGhost/go-dialux-mcp/internal/desktop"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
+
+var officeProfileReference = regexp.MustCompile(`^34\.[0-9]+(\.[0-9]+)?$`)
+
+type roomProfileInput struct {
+	PID              int    `json:"pid" jsonschema:"PID returned by dialux_session_start"`
+	RoomID           int64  `json:"room_id" jsonschema:"Positive native room ID from dialux_project_snapshot"`
+	ProfileReference string `json:"profile_reference" jsonschema:"Exact installed EN 12464-1:2021 office profile reference, such as 34.5.1"`
+	TimeoutSeconds   int    `json:"timeout_seconds,omitempty" jsonschema:"IPC deadline in seconds, 1 to 240. Defaults to 30. Timeout does not undo a native operation"`
+}
+
+func addRoomProfile(s *mcp.Server, cfg Config) {
+	app := desktop.Desktop{Executable: cfg.DIALuxPath}
+	no, yes := false, true
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "dialux_set_room_profile",
+		Description: "Apply an installed EN 12464-1:2021 office utilisation profile to one room in a live DIALux evo 14.1 project. Use the native room ID from dialux_project_snapshot. Reads back the actual applied profile, effective workplane criteria and calculation-state flags. Applying a new profile changes the project; use a working copy and verify a fresh calculation before exporting. The operation does not calculate, save, or establish compliance.",
+		Annotations: &mcp.ToolAnnotations{DestructiveHint: &yes, OpenWorldHint: &no},
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input roomProfileInput) (*mcp.CallToolResult, map[string]any, error) {
+		if input.RoomID <= 0 {
+			return nil, nil, errors.New("room_id must be a positive native room ID")
+		}
+		if !officeProfileReference.MatchString(input.ProfileReference) {
+			return nil, nil, errors.New("profile_reference must be an exact EN 12464-1:2021 office row number, such as 34.5.1")
+		}
+		timeout := input.TimeoutSeconds
+		if timeout == 0 {
+			timeout = 30
+		}
+		out, err := app.CallNativeSession(ctx, cfg.Root, desktop.NativeSessionCall{
+			PID: input.PID, Operation: "set_room_profile", RoomID: input.RoomID,
+			ProfileReference: input.ProfileReference, TimeoutSeconds: timeout,
+		})
+		return nil, out, err
+	})
+}
 
 func addNativeSessionTools(s *mcp.Server, cfg Config) {
 	no, yes := false, true

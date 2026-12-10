@@ -37,6 +37,13 @@ class EvidenceSchemaTests(unittest.TestCase):
         self.audit.validate(self.audit_example)
         self.qa.validate(self.qa_example)
 
+    def test_optional_calculation_basis_binding(self):
+        case = copy.deepcopy(self.qa_example)
+        case["calculation_basis_sha256"] = "a" * 64
+        self.assertTrue(self.qa.is_valid(case))
+        case["calculation_basis_sha256"] = "not-a-digest"
+        self.assertFalse(self.qa.is_valid(case))
+
     def test_live_pid_and_unknown_outcome(self):
         case = copy.deepcopy(self.audit_example)
         del case["runtime"]["pid"]

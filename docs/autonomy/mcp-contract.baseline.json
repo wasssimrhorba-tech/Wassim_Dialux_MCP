@@ -12,10 +12,11 @@
     "protocol_version": "2025-03-26",
     "version": "1.0.0"
   },
-  "tool_schema_sha256": "4cca72c16ad3128305e28fa9798370d4ab7353f1c87e5e25c5e33b841d23631a",
+  "tool_schema_sha256": "f94560912fa73c6f9751e737bcfac91a1ebc6b32d2cb80a121f7d923af10cce1",
   "tool_sha256": {
     "dialux_check_export": "8023a075f7408ec1e702e9c9fdc7ab7ed1f03ec55c78a45279d124a716fe4ff8",
     "dialux_check_results": "90d4c0886246432a160b637f743d7fe67211a5763f6d2d48dc55b1af01160953",
+    "dialux_check_reuse": "1307d611761cc3f0a7b16344ec416a61e239d4e0c2ab8846a347b7b540206011",
     "dialux_compare_projects": "b16ea3e4ed5352796353cd48b5269a2d773853901ac1a2c85102c66221228995",
     "dialux_create_stf": "b71747112aa58d2fe80c51c6ead22caeda6c17c1275074e0ba9a3eae14608fb1",
     "dialux_estimate_luminaires": "8bd2dac829fbfeb09afe2d12cb7d259309f24abe029524f254ada3d3179e5ef2",
@@ -34,6 +35,7 @@
     "dialux_search_standard": "3bed5d718d92228b45c1f07240332e40dde90e8be06cdec886700aa40fe32735",
     "dialux_session_call": "f17c3292b54524992d403ab41056d8e9570aba886764539543dc438119074595",
     "dialux_session_start": "278989ff75b2ab379ccbb0458f99050b51b16dd9692e02b80a276444d6d5c1f1",
+    "dialux_set_room_profile": "1ec4c0e84e113c8725d76bf50f98104c9a7f36066388924434df72ae8e9adb02",
     "dialux_status": "81024582e7e671de2704e6ec1e747410be32f521d81a2cb082340e897247b235",
     "dialux_validate_brief": "30851f78c394e598ad875574c34060fb5fea97c695260fdd7b67399af5f0f5e6"
   },
@@ -306,6 +308,194 @@
           "measurement_source",
           "checks",
           "warnings"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Fingerprint a saved EVO and its exact reviewed lighting calculation basis, or assess reuse of a prior scoped QA-passing result by comparing basis, result archive and QA record hashes. Reads local files only. Does not launch, calculate or modify DIALux.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "additionalProperties": false,
+            "properties": {
+              "calculation_settings_sha256": {
+                "description": "Digest of the exact calculation settings and domain",
+                "type": "string"
+              },
+              "criteria_sha256": {
+                "description": "Digest of the approved criteria, applicability and comparison basis",
+                "type": "string"
+              },
+              "input_project_path": {
+                "description": "Absolute path to the exact saved source EVO used for this design basis; its bytes are hashed",
+                "type": "string"
+              },
+              "interreflection_required": {
+                "description": "Explicit decision whether cross-room light exchange matters",
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "lighting_inputs_sha256": {
+                "description": "Digest of the reviewed manifest covering geometry, materials, maintenance and exact photometry, placement and control assignments",
+                "type": "string"
+              },
+              "mode": {
+                "description": "full_project or room_independent",
+                "type": "string"
+              },
+              "room_ids": {
+                "description": "Exact audited room scope using stable identifiers",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "scene_ids": {
+                "description": "Exact audited scene scope using stable identifiers",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "surface_ids": {
+                "description": "Exact audited surfaces using unique stable or qualified identifiers",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "tool_contract_sha256": {
+                "description": "Reviewed tool contract SHA-256 observed on this runtime",
+                "type": "string"
+              },
+              "vendor_build": {
+                "description": "Exact DIALux build observed by a contract verification",
+                "type": "string"
+              }
+            },
+            "required": [
+              "input_project_path",
+              "vendor_build",
+              "tool_contract_sha256",
+              "mode",
+              "interreflection_required",
+              "room_ids",
+              "scene_ids",
+              "surface_ids",
+              "lighting_inputs_sha256",
+              "calculation_settings_sha256",
+              "criteria_sha256"
+            ],
+            "type": "object"
+          },
+          "prior": {
+            "additionalProperties": false,
+            "description": "Existing checkpoint for comparison; omit to fingerprint the current basis",
+            "properties": {
+              "basis_sha256": {
+                "type": "string"
+              },
+              "completed": {
+                "description": "Native completion independently observed for this exact scope",
+                "type": "boolean"
+              },
+              "coverage_verified": {
+                "description": "All required surfaces and scope independently reviewed",
+                "type": "boolean"
+              },
+              "qa_path": {
+                "description": "Absolute path to the reviewed QA JSON record. Requires a matching calculation_basis_sha256, runtime, scope and result digest",
+                "type": "string"
+              },
+              "qa_sha256": {
+                "type": "string"
+              },
+              "qa_status": {
+                "description": "Scoped QA outcome: pass, fail or inconclusive",
+                "type": "string"
+              },
+              "result_path": {
+                "description": "Absolute path to the saved result EVO to verify",
+                "type": "string"
+              },
+              "result_sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "basis_sha256",
+              "completed",
+              "coverage_verified",
+              "qa_status",
+              "result_path",
+              "result_sha256",
+              "qa_path",
+              "qa_sha256"
+            ],
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        },
+        "required": [
+          "basis"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_check_reuse",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_sha256": {
+            "type": "string"
+          },
+          "evidence_boundary": {
+            "type": "string"
+          },
+          "input_project_sha256": {
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "status": {
+            "description": "fingerprinted, recalculate or reusable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "basis_sha256",
+          "input_project_sha256",
+          "reasons",
+          "evidence_boundary"
         ],
         "type": "object"
       }
@@ -2368,6 +2558,48 @@
         "type": "object"
       },
       "name": "dialux_session_start",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Apply an installed EN 12464-1:2021 office utilisation profile to one room in a live DIALux evo 14.1 project. Use the native room ID from dialux_project_snapshot. Reads back the actual applied profile, effective workplane criteria and calculation-state flags. Applying a new profile changes the project; use a working copy and verify a fresh calculation before exporting. The operation does not calculate, save, or establish compliance.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pid": {
+            "description": "PID returned by dialux_session_start",
+            "type": "integer"
+          },
+          "profile_reference": {
+            "description": "Exact installed EN 12464-1:2021 office profile reference, such as 34.5.1",
+            "type": "string"
+          },
+          "room_id": {
+            "description": "Positive native room ID from dialux_project_snapshot",
+            "type": "integer"
+          },
+          "timeout_seconds": {
+            "description": "IPC deadline in seconds, 1 to 240. Defaults to 30. Timeout does not undo a native operation",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pid",
+          "room_id",
+          "profile_reference"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_set_room_profile",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"

@@ -99,6 +99,42 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def check_room_profile(mcp, pid, room_id, fixture_count):
+    request = {"pid": pid, "room_id": room_id, "profile_reference": "34.5.1"}
+    for invalid in ({**request, "profile_reference": "34.999"}, {**request, "room_id": 9223372036854775807}):
+        reply = mcp.call("dialux_set_room_profile", invalid, allow_error=True)
+        require(reply.get("isError") is True, "The profile operation accepted an invalid request.")
+
+    changed = mcp.call("dialux_set_room_profile", request)
+    result = changed["result"]
+    profile, workplane = result["applied_profile"], result["workplane"]
+    require(changed["pid"] == pid and result["room"]["id"] == room_id and result["status"] == "updated"
+            and result["previous_profile"]["reference"] != profile["reference"]
+            and result["project_saved"] is False, "The profile operation did not update just the expected room.")
+    require(profile["reference"] == "34.5.1" and 0 < profile["effective_maintained_illuminance_lx"]
+            and 0 < profile["minimum_uniformity_u0"] <= 1 and workplane["id"] > 0,
+            "The installed meeting-room catalog or working-plane readback was incomplete.")
+    require(result["calculation"]["requires_recalculation_before_verification"] is True,
+            "A profile change must request fresh calculation evidence.")
+
+    unchanged = mcp.call("dialux_set_room_profile", request)["result"]
+    require(unchanged["status"] == "unchanged" and unchanged["applied_profile"] == profile
+            and unchanged["workplane"] == workplane, "Reapplying the same profile was not idempotent.")
+    snapshot = mcp.call("dialux_project_snapshot", {"pid": pid, "limit": 1})["result"]
+    require(snapshot["totals"]["luminaires"] == fixture_count, "The luminaire count changed when assigning a profile.")
+    calculation_mgr = "IInteractionResultsHandlingModule.SceneCalculationMgr"
+    mcp.call("dialux_session_call", {"pid": pid, "operation": "invoke", "path": calculation_mgr + ".StartCalculation",
+                                   "arguments": [False, "GenerateTexturesCurrent", False, False]})
+    deadline = time.monotonic() + 150
+    while time.monotonic() < deadline:
+        state = mcp.call("dialux_session_call", {"pid": pid, "operation": "get", "path": calculation_mgr})["result"]["snapshot"]
+        if (state["IsCalculating"] is False and state["ActiveCalculationTypeHasResults"] is True
+                and state["CanStartContinueCalculation"] is False):
+            return result
+        time.sleep(1)
+    raise RuntimeError("The original DIALux recalculation did not finish with results.")
+
+
 def matches_file(observed, expected):
     return isinstance(observed, str) and os.path.normcase(os.path.abspath(observed)) == os.path.normcase(
         os.path.abspath(expected)
@@ -209,7 +245,7 @@ def check_existing_session_calls(mcp, pid, archive, project):
             "The established get call disagrees with the snapshot's project identity.")
 
 
-def check_pdf(mcp, pid, pdf):
+def check_pdf(mcp, pid, pdf, required_workplane_id=None):
     request = {"pid": pid, "operation": "export_report", "output_path": str(pdf), "timeout_seconds": 115}
     reply = mcp.call("dialux_session_call", request, timeout=125, allow_error=True)
     if reply.get("isError") and "still collecting manufacturer data" in str(reply.get("content")):
@@ -223,6 +259,9 @@ def check_pdf(mcp, pid, pdf):
     )
     with pdf.open("rb") as file:
         require(file.read(5) == b"%PDF-", "Native export did not produce a PDF header.")
+    if required_workplane_id is not None:
+        require(any(page["calculation_element_id"] == required_workplane_id for page in report["selected_pages"]),
+                "Native export omitted the updated workplane.")
     return {"page_count": report["page_count"], "bytes": report["bytes"], "sha256": sha256(pdf)}
 
 
@@ -244,6 +283,7 @@ def run_smoke(args):
         command += ["--dialux-path", str(args.dialux_path.resolve(strict=True))]
     report = None
     isolated = False
+    room_profile = None
     with (output / "mcp-stderr.log").open("xb") as log:
         process = subprocess.Popen(command, cwd=project_root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                    stderr=log, encoding="utf-8", text=True)
@@ -276,8 +316,13 @@ def run_smoke(args):
                         and {r["id"] for r in native["luminaires"]} == {r["id"] for r in fixtures},
                         "The isolated archive reader and live snapshot disagree.")
                 isolated = True
+            if args.check_room_profile:
+                require(len(rooms) == 1 and rooms[0].get("has_workplane") is True,
+                        "Room profile qualification requires a single-room fixture with a workplane.")
+                room_profile = check_room_profile(mcp, pid, rooms[0]["id"], len(fixtures))
             if args.export_pdf:
-                report = check_pdf(mcp, pid, output / "native-report.pdf")
+                workplane_id = room_profile["workplane"]["id"] if room_profile else None
+                report = check_pdf(mcp, pid, output / "native-report.pdf", workplane_id)
         finally:
             try:
                 close_test_evo(process, pid, archive)
@@ -295,6 +340,7 @@ def run_smoke(args):
         "status": "pass", "build": args.expect_build, "fixture_sha256": source_sha,
         "project_name": project["name"], "totals": totals, "calculation_state": calculation,
         "existing_session_calls": True, "isolated_archive_readback": isolated, "native_pdf": report,
+        "room_profile": room_profile,
     }
     with (output / "evidence.json").open("x", encoding="utf-8") as file:
         json.dump(evidence, file, indent=2, ensure_ascii=False)
@@ -324,6 +370,8 @@ if __name__ == "__main__":
     parser.add_argument("--expect-room", action="append", help="Expected room name. Can be provided more than once.")
     parser.add_argument("--expect-fixture-count", type=bounded(1, 40000), help="Expected number of luminaires.")
     parser.add_argument("--check-isolated-read", action="store_true", help="Also compare the isolated archive reader against the live inventory.")
+    parser.add_argument("--check-room-profile", action="store_true",
+                        help="Use a one-room calculated fixture on the European 2021 template with a profile other than 34.5.1.")
     parser.add_argument("--export-pdf", action="store_true", help="Also export and inspect basic integrity of a native PDF.")
     options = parser.parse_args()
     try:

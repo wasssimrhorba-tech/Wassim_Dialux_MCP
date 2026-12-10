@@ -1,0 +1,3127 @@
+{
+  "dialux": {
+    "architecture": "x64",
+    "engine_version": "5.14.1.2",
+    "launcher_version": "5.14.1.2",
+    "platform": "windows",
+    "project_factory_version": "5.14.1.2"
+  },
+  "schema_version": 1,
+  "server": {
+    "name": "dialux-mcp",
+    "protocol_version": "2025-03-26",
+    "version": "1.0.0"
+  },
+  "tool_schema_sha256": "4cca72c16ad3128305e28fa9798370d4ab7353f1c87e5e25c5e33b841d23631a",
+  "tool_sha256": {
+    "dialux_check_export": "8023a075f7408ec1e702e9c9fdc7ab7ed1f03ec55c78a45279d124a716fe4ff8",
+    "dialux_check_results": "90d4c0886246432a160b637f743d7fe67211a5763f6d2d48dc55b1af01160953",
+    "dialux_compare_projects": "b16ea3e4ed5352796353cd48b5269a2d773853901ac1a2c85102c66221228995",
+    "dialux_create_stf": "b71747112aa58d2fe80c51c6ead22caeda6c17c1275074e0ba9a3eae14608fb1",
+    "dialux_estimate_luminaires": "8bd2dac829fbfeb09afe2d12cb7d259309f24abe029524f254ada3d3179e5ef2",
+    "dialux_get_standard": "ba2c24582461dcf0d838320521f66e91ae176db26af3daf4aa1de5edffff0884",
+    "dialux_inspect_pdf": "c15009c4e04c6244359476da421c92f078efab82c63f9ddc6de45da2ddce8472",
+    "dialux_inspect_photometry": "50136231155eee8db2b5fd01bae1652388e008b20a9239ba9133852586f9d254",
+    "dialux_layout_luminaires": "b19fa307ef042a8540d48f11edf1d5fce39e2c147df087b70e4fc0d9de3abcc9",
+    "dialux_prepare_native": "c0065698c693fd3ad818995a2f789dd3597ed3a525c7adae8ea9b9e26f01d445",
+    "dialux_project_snapshot": "e613cdf5fe2d43a7cbbf264b47851ce1b27ad7457acdc7ce1a18824f497f3155",
+    "dialux_rank_candidates": "334331a72e58bd5f81f07447c85ab7000aef22093d118c56a8a14e82a12750ba",
+    "dialux_read_export": "59b5f23051ad1ac5fb7bec04047dee3d82ce710bf81c808df6d61adf2c05aa6c",
+    "dialux_read_native": "c93488692bf989b25a8f0f3a7132c0cb1cc5b0954c9942a4650a84d75ae40ed4",
+    "dialux_read_plan": "a962451123efcfcad1e64663760584b19fcbcbe7008e4b57190c52c9cd348061",
+    "dialux_read_stf": "253807608ec54c7f78c3d783e10b408dd6e992a054ac6a83ea65a71cd26cc2c7",
+    "dialux_render_native": "6e317ed8614b5e856d63c9b3764b135183dc7384c9a49c7e6e84b0f0f080da15",
+    "dialux_search_standard": "3bed5d718d92228b45c1f07240332e40dde90e8be06cdec886700aa40fe32735",
+    "dialux_session_call": "f17c3292b54524992d403ab41056d8e9570aba886764539543dc438119074595",
+    "dialux_session_start": "278989ff75b2ab379ccbb0458f99050b51b16dd9692e02b80a276444d6d5c1f1",
+    "dialux_status": "81024582e7e671de2704e6ec1e747410be32f521d81a2cb082340e897247b235",
+    "dialux_validate_brief": "30851f78c394e598ad875574c34060fb5fea97c695260fdd7b67399af5f0f5e6"
+  },
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Compare reported DIALux DWG/DXF illuminance and uniformity with confirmed rows in the user's UNE-EN PDF using Go. Flag missing measurements or incompatible marginal bands. Workplane height and unexported metrics remain explicitly unchecked; checked-metric results are not full compliance certification. DWG requires ODA.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "criterion": {
+            "description": "required, modified, or both; defaults to required",
+            "type": "string"
+          },
+          "marginal_band_m": {
+            "description": "Excluded marginal band explicitly required by the design or exercise, in meters; never infer",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "pdf_path": {
+            "description": "User-owned UNE-EN 12464-1:2022 PDF; otherwise discover under material/standards",
+            "type": "string"
+          },
+          "references": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "User-confirmed room name to standard table.row mapping",
+            "type": "object"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_check_export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Compare sourced DIALux results with explicit cited criteria. An optional INRS French office profile identifies the activity and requires the cited thresholds in criteria. Confirm the activity and comparison surface. Missing thresholds or measurements and mismatched surfaces cannot pass. Supported criteria_profile values: inrs_nf_en_12464_1_34_1 (filing and copying); inrs_nf_en_12464_1_34_2 (office reading and writing); inrs_nf_en_12464_1_34_3 (technical drawing); inrs_nf_en_12464_1_34_4 (computer-aided design); inrs_nf_en_12464_1_34_5_1 (meeting rooms); inrs_nf_en_12464_1_34_5_2 (meeting tables); inrs_nf_en_12464_1_34_6 (reception); inrs_nf_en_12464_1_34_7 (archives).",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actual_marginal_band_m": {
+            "description": "Excluded marginal band width actually used in DIALux",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "actual_workplane_m": {
+            "description": "Working-plane height used in the DIALux calculation",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "average_lx": {
+            "description": "DIALux maintained mean illuminance in lux on the evaluated surface",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "criteria": {
+            "additionalProperties": false,
+            "description": "Explicit cited criteria. With criteria_profile, supply source, minimum_average_lx, minimum_uniformity_u0, maximum_ugr and minimum_ra.",
+            "properties": {
+              "maximum_ugr": {
+                "description": "Maximum permitted calculated UGR, if specified",
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "minimum_average_lx": {
+                "description": "Minimum maintained mean illuminance in lux, if a cited criterion exists",
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "minimum_lx": {
+                "description": "Minimum point illuminance in lux, only if explicitly required by the cited source",
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "minimum_ra": {
+                "description": "Minimum general color rendering index Ra, if specified",
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "minimum_uniformity_u0": {
+                "description": "Minimum uniformity Emin divided by Eavg, between zero and one",
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "source": {
+                "description": "Exact citation for these supplied criteria, such as standard table and row or exercise statement",
+                "type": "string"
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "type": "object"
+          },
+          "criteria_profile": {
+            "description": "Optional French office activity ID from the tool description. It supplies no thresholds. Provide the four cited limits in criteria.",
+            "type": "string"
+          },
+          "expected_marginal_band_m": {
+            "description": "Required excluded marginal band width",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "expected_workplane_m": {
+            "description": "Required working-plane height above finished floor",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "measurement_source": {
+            "description": "DIALux report or calculation source identifying the measured room and surface",
+            "type": "string"
+          },
+          "minimum_lx": {
+            "description": "DIALux minimum illuminance in lux on that same surface",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "ra": {
+            "description": "Documented actual general color rendering index; never inferred from product names",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "ugr": {
+            "description": "Worst applicable DIALux UGR result for the cited viewing conditions",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "uniformity_u0": {
+            "description": "DIALux U0 on that surface; may instead be derived from minimum and mean lux",
+            "type": [
+              "null",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "measurement_source"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_check_results",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "description": "Individual comparisons, including unknown criteria and surface agreement",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "direction": {
+                  "description": "minimum or maximum as appropriate",
+                  "type": "string"
+                },
+                "measured": {
+                  "description": "Actual value used in the comparison, when known",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "metric": {
+                  "description": "Evaluated metric",
+                  "type": "string"
+                },
+                "reason": {
+                  "description": "Missing evidence, comparison, or surface mismatch explanation",
+                  "type": "string"
+                },
+                "required": {
+                  "description": "Explicit criterion limit, when supplied",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "status": {
+                  "description": "pass, fail, or inconclusive for this supplied criterion",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "metric",
+                "status",
+                "direction"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "criteria_source": {
+            "description": "User-supplied citation for the criteria",
+            "type": "string"
+          },
+          "measurement_source": {
+            "description": "User-supplied DIALux evidence source",
+            "type": "string"
+          },
+          "status": {
+            "description": "pass or fail only for all supplied criteria; inconclusive when evidence or surface agreement is missing",
+            "type": "string"
+          },
+          "warnings": {
+            "description": "Limits of this comparison; no claim of full standards compliance",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "criteria_source",
+          "measurement_source",
+          "checks",
+          "warnings"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Compare two STF or DIALux DWG/DXF exports in Go. Return room and luminaire differences and explicitly uncomparable fields. DWG requires ODA.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path_a": {
+            "type": "string"
+          },
+          "path_b": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path_a",
+          "path_b"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_compare_projects",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Create one STF from explicit room, luminaire and column parameters; separate floors horizontally. Never infer physical inputs. Existing outputs require overwrite=true. Returns manual DIALux tasks.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "description": "Project author encodable in Latin-1",
+            "type": "string"
+          },
+          "luminaire_types": {
+            "description": "Actual manufacturer and article data; STF imports have no photometry",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "box_m": {
+                  "description": "Optional actual luminaire XYZ dimensions in meters",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "flux_lm": {
+                  "description": "Optional actual luminous flux in lumens from the product file",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "id": {
+                  "description": "Unique luminaire type identifier referenced by placements",
+                  "type": "string"
+                },
+                "manufacturer": {
+                  "description": "Actual manufacturer; do not invent",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Actual luminaire name",
+                  "type": "string"
+                },
+                "order_number": {
+                  "description": "Actual order or article reference; do not invent",
+                  "type": "string"
+                },
+                "power_w": {
+                  "description": "Optional actual power in watts from the product file",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "manufacturer",
+                "order_number"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "output_path": {
+            "description": "Destination STF file path",
+            "type": "string"
+          },
+          "overwrite": {
+            "description": "Explicit permission to replace an existing output file",
+            "type": "boolean"
+          },
+          "project": {
+            "description": "Project name encodable in Latin-1; use an ASCII name for Chinese text",
+            "type": "string"
+          },
+          "rooms": {
+            "description": "Rooms of one building with explicit physical values",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "columns": {
+                  "description": "Axis-aligned column boxes inside this room",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "center_m": {
+                        "description": "XY center of column in meters",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "name": {
+                        "description": "Column name encodable in Latin-1; reserved door and win names are prohibited",
+                        "type": "string"
+                      },
+                      "size_m": {
+                        "description": "Explicit column width depth and height in meters; base is floor level",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 3,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "center_m",
+                      "size_m"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "contour_m": {
+                  "description": "Simple polygon in meters without repeated closing point",
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "floor": {
+                  "description": "Floor identifier; all floors belong to one building",
+                  "type": "string"
+                },
+                "height_m": {
+                  "description": "Explicit room height above floor in meters",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "luminaires": {
+                  "description": "Individual luminaire positions in the room coordinate system",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "position_m": {
+                        "description": "Explicit absolute XYZ location in meters above this floor",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 3,
+                        "type": "array"
+                      },
+                      "rotation_deg": {
+                        "description": "XYZ rotations in degrees; zero is unrotated",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 3,
+                        "type": "array"
+                      },
+                      "type_id": {
+                        "description": "Luminaire type identifier",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type_id",
+                      "position_m",
+                      "rotation_deg"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "maintenance_factor": {
+                  "description": "Explicit maintenance factor in (0.01,1]; evo rejects values at or below 0.01",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "marginal_zone_m": {
+                  "description": "Calculation surface exclusion in meters; must be set manually in DIALux evo",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "name": {
+                  "description": "Room name encodable in Latin-1",
+                  "type": "string"
+                },
+                "openings": {
+                  "description": "Explicit door and window geometry; evo requires manual recreation",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "center_m": {
+                        "description": "XY center on a wall in meters",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "height_m": {
+                        "description": "Explicit opening height in meters",
+                        "type": [
+                          "null",
+                          "number"
+                        ]
+                      },
+                      "kind": {
+                        "description": "door or window",
+                        "type": "string"
+                      },
+                      "sill_m": {
+                        "description": "Explicit lower edge above floor in meters; zero is valid",
+                        "type": [
+                          "null",
+                          "number"
+                        ]
+                      },
+                      "width_m": {
+                        "description": "Explicit opening width in meters",
+                        "type": [
+                          "null",
+                          "number"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "center_m",
+                      "width_m",
+                      "height_m",
+                      "sill_m"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "reflectance_ceiling": {
+                  "description": "Explicit ceiling reflectance as fraction in [0,1]",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "reflectance_floor": {
+                  "description": "Explicit floor reflectance as fraction in [0,1]",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "reflectance_walls": {
+                  "description": "Explicit common wall reflectance as fraction in [0,1]",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "workplane_m": {
+                  "description": "Explicit working plane height in meters; zero is valid",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "floor",
+                "contour_m",
+                "height_m",
+                "workplane_m",
+                "maintenance_factor",
+                "reflectance_ceiling",
+                "reflectance_walls",
+                "reflectance_floor"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "author",
+          "output_path",
+          "overwrite",
+          "rooms"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_create_stf",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "floor_displacements_m": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "X translation in meters for each floor; subtract this value when arranging levels in evo",
+            "type": "object"
+          },
+          "manual_instructions": {
+            "description": "Required DIALux steps including floors marginal zones openings and photometry",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "output_path": {
+            "description": "Absolute path of the single generated STF file",
+            "type": "string"
+          },
+          "room_count": {
+            "description": "Number of rooms in this building",
+            "type": "integer"
+          },
+          "warnings": {
+            "description": "Known STF and DIALux limitations",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "output_path",
+          "room_count",
+          "floor_displacements_m",
+          "manual_instructions",
+          "warnings"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Estimate an initial luminaire count with the lumen method. Target illuminance, output flux, utilization and maintenance factors require explicit sources. Not a DIALux calculation or proof of uniformity or UGR.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "area_m2": {
+            "description": "Positive task area in square meters",
+            "type": "number"
+          },
+          "flux_source": {
+            "description": "Photometric file or manufacturer evidence for luminaire output flux",
+            "type": "string"
+          },
+          "luminaire_flux_lm": {
+            "description": "Positive luminaire output lumens, not bare-lamp lumens",
+            "type": "number"
+          },
+          "maintenance_factor": {
+            "description": "Explicit maintenance factor greater than zero and at most one",
+            "type": "number"
+          },
+          "maintenance_factor_source": {
+            "description": "Exercise or maintenance-plan source for the maintenance factor",
+            "type": "string"
+          },
+          "power_per_luminaire_w": {
+            "description": "Optional positive actual luminaire input watts for estimating W per square meter",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "target_average_lx": {
+            "description": "Explicit required maintained average illuminance in lux",
+            "type": "number"
+          },
+          "target_source": {
+            "description": "Citation or exercise source for the target illuminance",
+            "type": "string"
+          },
+          "utilization_factor": {
+            "description": "Explicit utilization factor greater than zero and at most one",
+            "type": "number"
+          },
+          "utilization_factor_source": {
+            "description": "Source or calculation supporting the utilization factor for this room",
+            "type": "string"
+          }
+        },
+        "required": [
+          "area_m2",
+          "target_average_lx",
+          "target_source",
+          "luminaire_flux_lm",
+          "flux_source",
+          "utilization_factor",
+          "utilization_factor_source",
+          "maintenance_factor",
+          "maintenance_factor_source"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_estimate_luminaires",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "Whole luminaire count rounded upward by the lumen method",
+            "type": "integer"
+          },
+          "estimated_average_lx": {
+            "description": "Estimated maintained average lux at the rounded count",
+            "type": "number"
+          },
+          "formula": {
+            "description": "Calculation used for the estimate",
+            "type": "string"
+          },
+          "power_density_w_m2": {
+            "description": "Estimated installed lighting input power per square meter",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "warnings": {
+            "description": "Why this estimate does not establish uniformity, glare, or compliance",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "estimated_average_lx",
+          "formula",
+          "warnings"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Read one cited table row from the user's UNE-EN 12464-1:2022 PDF in Go with page provenance and per-table column detection. Never supply limits from memory. Requires the user's actual PDF.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pdf_path": {
+            "description": "User-owned standard PDF; otherwise discover a PDF under material/standards",
+            "type": "string"
+          },
+          "reference": {
+            "description": "User-confirmed UNE-EN 12464-1:2022 table.row reference, for example 34.7",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_get_standard",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Render a local PDF page or crop as a PNG with Go and embedded PDFium. Return original text, word boxes, rotation warnings and SHA-256 provenance. Writes its image cache. Does not infer room geometry, scale or dimensions. Inspect the image before using extracted numbers. No OCR is performed.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "crop_pt": {
+            "description": "Optional [x0,top,x1,bottom] crop in PDF points from the rotated visible page top-left",
+            "items": {
+              "type": "number"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "dpi": {
+            "description": "Rendering resolution from 1 to 300; defaults to 144",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "page": {
+            "description": "One-based page number; defaults to 1",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "path": {
+            "description": "Local PDF file path; relative paths resolve against project-root. Maximum 100 MiB",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_inspect_pdf",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "crop_pt": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "dpi": {
+            "type": "integer"
+          },
+          "geometry_inferred": {
+            "type": "boolean"
+          },
+          "has_rotated_text": {
+            "type": "boolean"
+          },
+          "image_height_px": {
+            "type": "integer"
+          },
+          "image_path": {
+            "type": "string"
+          },
+          "image_width_px": {
+            "type": "integer"
+          },
+          "ocr_required": {
+            "type": "boolean"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "page_count": {
+            "type": "integer"
+          },
+          "page_height_pt": {
+            "type": "number"
+          },
+          "page_width_pt": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "source_text": {
+            "type": "string"
+          },
+          "text_truncated": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "words": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "bbox_pt": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "upright": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "text",
+                "bbox_pt",
+                "upright"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "page_count",
+          "page",
+          "page_width_pt",
+          "page_height_pt",
+          "crop_pt",
+          "dpi",
+          "image_path",
+          "image_width_px",
+          "image_height_px",
+          "source_text",
+          "words",
+          "has_rotated_text",
+          "text_truncated",
+          "ocr_required",
+          "geometry_inferred",
+          "warnings"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read actual IES LM-63-2002 data, SHA256, candela tables and declared parameters. Never infer Ra or CCT from a name or interpret absolute-photometry -1 as output lumens.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Path to an IES LM-63-2002 photometric file; LDT is explicitly unsupported",
+            "type": "string"
+          },
+          "tilt_path": {
+            "description": "Explicit path to the external TLT file named by TILT; required only for external tilt data",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_inspect_photometry",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ballast_factor": {
+            "description": "Declared ballast factor, also applied to the returned candela matrix",
+            "type": "number"
+          },
+          "candela": {
+            "description": "Horizontal-major intensity matrix in candela after file multiplier and ballast factor, before tilt adjustment",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": [
+                "null",
+                "array"
+              ]
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "candela_multiplier": {
+            "description": "File multiplier applied to the returned candela matrix",
+            "type": "number"
+          },
+          "catalog_number": {
+            "description": "Catalog reference declared by LUMCAT",
+            "type": "string"
+          },
+          "declared_lamp_flux_lm": {
+            "description": "Number of lamps times declared lamp lumens; this is lamp flux, not luminaire output flux",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "format": {
+            "description": "Validated photometric format and revision",
+            "type": "string"
+          },
+          "horizontal_angles_deg": {
+            "description": "Validated horizontal measurement angles",
+            "items": {
+              "type": "number"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "input_power_w": {
+            "description": "Positive declared total luminaire input watts, including ballast; absent when zero is declared",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "lamp_count": {
+            "description": "Declared number of lamps",
+            "type": "integer"
+          },
+          "lamp_position_deg": {
+            "description": "Declared horizontal and vertical LAMPPOSITION angles; supersedes tilt geometry according to LM-63 Annex E",
+            "items": {
+              "type": "number"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "lumens_per_lamp": {
+            "description": "Declared relative lamp lumens; absent for absolute photometry",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "luminous_dimensions_m": {
+            "description": "Width, length, height converted to meters; signed shape encodings preserved; not housing dimensions",
+            "items": {
+              "type": "number"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "manufacturer": {
+            "description": "Manufacturer declared by MANUFAC, without inference",
+            "type": "string"
+          },
+          "name": {
+            "description": "Description declared by LUMINAIRE, without inference",
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path of the inspected file",
+            "type": "string"
+          },
+          "photometric_type": {
+            "description": "1 is Type C, 2 is Type B, 3 is Type A",
+            "type": "integer"
+          },
+          "photometry_mode": {
+            "description": "absolute or relative according to lumens-per-lamp; absolute does not declare total flux",
+            "type": "string"
+          },
+          "provenance": {
+            "description": "Primary format specification and relevant sections",
+            "type": "string"
+          },
+          "sha256": {
+            "description": "SHA-256 of the original file bytes",
+            "type": "string"
+          },
+          "tilt": {
+            "additionalProperties": false,
+            "description": "Validated tilt data when supplied; no orientation is assumed",
+            "properties": {
+              "angles_deg": {
+                "description": "Tilt angles in strictly increasing order",
+                "items": {
+                  "type": "number"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "factors": {
+                "description": "Declared tilt multipliers; not applied without a specified luminaire orientation",
+                "items": {
+                  "type": "number"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "geometry": {
+                "description": "LM-63 lamp-to-luminaire geometry: 1, 2, or 3",
+                "type": "integer"
+              },
+              "path": {
+                "description": "External tilt source path, when applicable",
+                "type": "string"
+              },
+              "sha256": {
+                "description": "SHA-256 of the external tilt source bytes",
+                "type": "string"
+              }
+            },
+            "required": [
+              "geometry",
+              "angles_deg",
+              "factors"
+            ],
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "units": {
+            "description": "Declared dimension units: feet or meters",
+            "type": "string"
+          },
+          "vertical_angles_deg": {
+            "description": "Validated vertical measurement angles",
+            "items": {
+              "type": "number"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "warnings": {
+            "description": "Limits of what this file proves, including absent flux or color information",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "format",
+          "provenance",
+          "manufacturer",
+          "name",
+          "photometry_mode",
+          "lamp_count",
+          "candela_multiplier",
+          "ballast_factor",
+          "photometric_type",
+          "units",
+          "luminous_dimensions_m",
+          "vertical_angles_deg",
+          "horizontal_angles_deg",
+          "candela",
+          "warnings"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Place a center-cell grid inside a room polygon. Returns actual count, spacing and coordinates; clipping and grid rounding can change the count. Does not calculate illuminance or UGR.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contour_m": {
+            "description": "Simple room polygon in meters without a repeated closing point",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "count": {
+            "description": "Requested luminaire count from an independent lighting calculation; 1 to 10000",
+            "type": "integer"
+          },
+          "marginal_zone_m": {
+            "description": "Optional marginal zone in meters; advisory only and does not clip luminaire positions",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "mounting_height_m": {
+            "description": "Explicit mounting height above floor in meters",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "workplane_m": {
+            "description": "Explicit calculation plane height above floor in meters; zero is valid",
+            "type": [
+              "null",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "contour_m",
+          "count",
+          "mounting_height_m",
+          "workplane_m"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_layout_luminaires",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actual": {
+            "description": "Positions remaining inside the polygon",
+            "type": "integer"
+          },
+          "grid_x": {
+            "description": "Grid columns",
+            "type": "integer"
+          },
+          "grid_y": {
+            "description": "Grid rows",
+            "type": "integer"
+          },
+          "positions_m": {
+            "description": "Absolute XYZ positions in meters",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "removed": {
+            "description": "Grid positions rejected outside or within one centimeter of the boundary",
+            "type": "integer"
+          },
+          "requested": {
+            "description": "Requested count",
+            "type": "integer"
+          },
+          "spacing_height_ratio": {
+            "description": "Largest spacing divided by useful height; acceptability requires actual photometry",
+            "type": "number"
+          },
+          "spacing_x_m": {
+            "description": "Grid spacing in X in meters",
+            "type": "number"
+          },
+          "spacing_y_m": {
+            "description": "Grid spacing in Y in meters",
+            "type": "number"
+          },
+          "useful_height_m": {
+            "description": "Mounting height minus workplane height",
+            "type": "number"
+          },
+          "wall_distance_x_m": {
+            "description": "Half X spacing to the bounding rectangle",
+            "type": "number"
+          },
+          "wall_distance_y_m": {
+            "description": "Half Y spacing to the bounding rectangle",
+            "type": "number"
+          },
+          "warnings": {
+            "description": "Layout limitations; no illuminance uniformity or glare result is calculated",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "requested",
+          "actual",
+          "removed",
+          "grid_x",
+          "grid_y",
+          "spacing_x_m",
+          "spacing_y_m",
+          "wall_distance_x_m",
+          "wall_distance_y_m",
+          "useful_height_m",
+          "spacing_height_ratio",
+          "positions_m",
+          "warnings"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Build a real .evo project through the installed DIALux assemblies in an isolated Windows process: import STF, set explicit geographic coordinates and time zone, optionally assign supplied IES files and execute native calculation to return workplane illuminance grids. Does not operate menus or modify the current GUI project. Output must be new. The helper is tied to the verified installed DIALux build; hypothetical photometry remains hypothetical.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "calculate": {
+            "description": "Execute DIALux native calculation after assigning all photometry; requires all three photometry inputs",
+            "type": "boolean"
+          },
+          "downlight_ies_path": {
+            "type": "string"
+          },
+          "latitude_degrees": {
+            "description": "User-supplied latitude in degrees, north positive",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "layout_path": {
+            "description": "Explicit original-layout JSON for the verified two-type photometry assignment path",
+            "type": "string"
+          },
+          "location": {
+            "description": "User-supplied project location label",
+            "type": "string"
+          },
+          "longitude_degrees": {
+            "description": "User-supplied longitude in degrees, east positive",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "output_path": {
+            "description": "New .evo output; existing files are never replaced",
+            "type": "string"
+          },
+          "spotlight_ies_path": {
+            "type": "string"
+          },
+          "stf_path": {
+            "description": "Existing STF containing explicit geometry and luminaire positions",
+            "type": "string"
+          },
+          "time_zone_id": {
+            "description": "Windows time-zone ID, for example China Standard Time; never inferred",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stf_path",
+          "output_path",
+          "longitude_degrees",
+          "latitude_degrees",
+          "location",
+          "time_zone_id"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_prepare_native",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the current original DIALux project, room and luminaire inventory, and active calculation status in one bridge request. Returns stable ID-sorted pages of geometry and installed product identifiers. Does not calculate, assign rooms by proximity, extract numerical results or establish coverage. Requires tested evo 14.1 assembly 5.14.1.2.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Maximum records per list, 1 to 200. Defaults to 50",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "offset": {
+            "description": "Zero-based index shared by the independently sorted room and luminaire lists; use next_offset",
+            "type": "integer"
+          },
+          "pid": {
+            "description": "PID returned by dialux_session_start. Requires a dedicated bridge session",
+            "type": "integer"
+          },
+          "timeout_seconds": {
+            "description": "IPC deadline in seconds; defaults to 15",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pid"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_project_snapshot",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Rank already calculated and scoped-QA-passing candidates by documented installed power. Requires a shared design basis digest and explicit candidate cap. Does not run calculations, verify submitted results, edit a project or accept a design.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "additionalProperties": false,
+            "properties": {
+              "basis_sha256": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "installed_power_w": {
+                "description": "Actual documented installed power in watts for the common audited scope",
+                "type": "number"
+              },
+              "qa_record_sha256": {
+                "description": "Digest of the actual checked result and its scoped QA record",
+                "type": "string"
+              },
+              "qa_status": {
+                "description": "Declared scoped QA outcome: pass, fail or inconclusive",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "basis_sha256",
+              "qa_record_sha256",
+              "qa_status",
+              "installed_power_w"
+            ],
+            "type": "object"
+          },
+          "basis_sha256": {
+            "description": "Digest of common criteria, approved adjustable inputs, scene/surfaces, calculation settings and runtime contract",
+            "type": "string"
+          },
+          "candidates": {
+            "description": "Already calculated design variants, not a request to run DIALux",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "basis_sha256": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "installed_power_w": {
+                  "description": "Actual documented installed power in watts for the common audited scope",
+                  "type": "number"
+                },
+                "qa_record_sha256": {
+                  "description": "Digest of the actual checked result and its scoped QA record",
+                  "type": "string"
+                },
+                "qa_status": {
+                  "description": "Declared scoped QA outcome: pass, fail or inconclusive",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "basis_sha256",
+                "qa_record_sha256",
+                "qa_status",
+                "installed_power_w"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "max_candidates": {
+            "description": "Approved evaluation cap from 1 to 25",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "basis_sha256",
+          "baseline",
+          "candidates",
+          "max_candidates"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_rank_candidates",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_boundary": {
+            "type": "string"
+          },
+          "excluded": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "objective": {
+            "type": "string"
+          },
+          "power_reduction_w": {
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "ranked_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "recommended_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "objective",
+          "status",
+          "ranked_ids",
+          "excluded",
+          "evidence_boundary"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Read actual DIALux 2D or 3D DWG/DXF exports in Go, including available room geometry, luminaires and result tables. Missing heights and metrics remain unknown. DWG requires ODA.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Local file path; relative paths resolve against project-root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_read_export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Load an existing .evo through the installed DIALux model, geometry and registered desktop archive readers in an isolated Windows process. Check required site maintenance/profile properties; return actual site, rooms, flux and positions. Does not call the running desktop instance or alter the source file. Reader success alone does not prove GUI rendering.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Local file path; relative paths resolve against project-root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_read_native",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Read DWG/DXF rooms, dimensions, drawing text, openings and missing parameters using Go. DWG requires ODA File Converter and may cache converted DXF.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Local file path; relative paths resolve against project-root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_read_plan",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read STF rooms, physical fields, luminaire placeholders and columns in native Go. Does not read private .evo projects. File values do not prove DIALux adopted them or performed a calculation.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Local file path; relative paths resolve against project-root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_read_stf",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "description": "Project author encodable in Latin-1",
+            "type": "string"
+          },
+          "luminaire_types": {
+            "description": "Actual manufacturer and article data; STF imports have no photometry",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "box_m": {
+                  "description": "Optional actual luminaire XYZ dimensions in meters",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "flux_lm": {
+                  "description": "Optional actual luminous flux in lumens from the product file",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "id": {
+                  "description": "Unique luminaire type identifier referenced by placements",
+                  "type": "string"
+                },
+                "manufacturer": {
+                  "description": "Actual manufacturer; do not invent",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Actual luminaire name",
+                  "type": "string"
+                },
+                "order_number": {
+                  "description": "Actual order or article reference; do not invent",
+                  "type": "string"
+                },
+                "power_w": {
+                  "description": "Optional actual power in watts from the product file",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "manufacturer",
+                "order_number"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "output_path": {
+            "description": "Destination STF file path",
+            "type": "string"
+          },
+          "overwrite": {
+            "description": "Explicit permission to replace an existing output file",
+            "type": "boolean"
+          },
+          "project": {
+            "description": "Project name encodable in Latin-1; use an ASCII name for Chinese text",
+            "type": "string"
+          },
+          "rooms": {
+            "description": "Rooms of one building with explicit physical values",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "columns": {
+                  "description": "Axis-aligned column boxes inside this room",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "center_m": {
+                        "description": "XY center of column in meters",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "name": {
+                        "description": "Column name encodable in Latin-1; reserved door and win names are prohibited",
+                        "type": "string"
+                      },
+                      "size_m": {
+                        "description": "Explicit column width depth and height in meters; base is floor level",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 3,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "center_m",
+                      "size_m"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "contour_m": {
+                  "description": "Simple polygon in meters without repeated closing point",
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "floor": {
+                  "description": "Floor identifier; all floors belong to one building",
+                  "type": "string"
+                },
+                "height_m": {
+                  "description": "Explicit room height above floor in meters",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "luminaires": {
+                  "description": "Individual luminaire positions in the room coordinate system",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "position_m": {
+                        "description": "Explicit absolute XYZ location in meters above this floor",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 3,
+                        "type": "array"
+                      },
+                      "rotation_deg": {
+                        "description": "XYZ rotations in degrees; zero is unrotated",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 3,
+                        "type": "array"
+                      },
+                      "type_id": {
+                        "description": "Luminaire type identifier",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type_id",
+                      "position_m",
+                      "rotation_deg"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "maintenance_factor": {
+                  "description": "Explicit maintenance factor in (0.01,1]; evo rejects values at or below 0.01",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "marginal_zone_m": {
+                  "description": "Calculation surface exclusion in meters; must be set manually in DIALux evo",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "name": {
+                  "description": "Room name encodable in Latin-1",
+                  "type": "string"
+                },
+                "openings": {
+                  "description": "Explicit door and window geometry; evo requires manual recreation",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "center_m": {
+                        "description": "XY center on a wall in meters",
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "height_m": {
+                        "description": "Explicit opening height in meters",
+                        "type": [
+                          "null",
+                          "number"
+                        ]
+                      },
+                      "kind": {
+                        "description": "door or window",
+                        "type": "string"
+                      },
+                      "sill_m": {
+                        "description": "Explicit lower edge above floor in meters; zero is valid",
+                        "type": [
+                          "null",
+                          "number"
+                        ]
+                      },
+                      "width_m": {
+                        "description": "Explicit opening width in meters",
+                        "type": [
+                          "null",
+                          "number"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "center_m",
+                      "width_m",
+                      "height_m",
+                      "sill_m"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "reflectance_ceiling": {
+                  "description": "Explicit ceiling reflectance as fraction in [0,1]",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "reflectance_floor": {
+                  "description": "Explicit floor reflectance as fraction in [0,1]",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "reflectance_walls": {
+                  "description": "Explicit common wall reflectance as fraction in [0,1]",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "workplane_m": {
+                  "description": "Explicit working plane height in meters; zero is valid",
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "floor",
+                "contour_m",
+                "height_m",
+                "workplane_m",
+                "maintenance_factor",
+                "reflectance_ceiling",
+                "reflectance_walls",
+                "reflectance_floor"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "author",
+          "output_path",
+          "overwrite",
+          "rooms"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export an original DIALux PNG by invoking installed native view/camera/light-texture/shader APIs and IView.MakeScreenshot. Loads a saved EVO in an isolated native host; no UI Automation, mouse, keyboard, desktop capture, custom heatmap or image repainting. Calculated false colors require native saved results and original light-texture generation. Illuminance is lx; luminance is cd/m2. The returned image is original vendor output without an added legend. Metadata identifies renderer, palette, view and actual context. Source project is not modified; output must be new.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "context_id": {
+            "description": "Actual native spatial structure ID; default first room",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "false_color_type": {
+            "description": "Illuminance (lx) or Luminance (cd/m2); default Illuminance",
+            "type": "string"
+          },
+          "false_colors": {
+            "description": "Use original calculated false-color shading; requires Renderer, Solid and calculated light textures",
+            "type": "boolean"
+          },
+          "height": {
+            "description": "Image height 64..8192; defaults to 1000. Maximum 32 million pixels",
+            "type": "integer"
+          },
+          "interpolation": {
+            "description": "Original shader palette interpolation: Smooth or Stepped",
+            "type": "string"
+          },
+          "light_scene_id": {
+            "description": "Actual native light scene ID; default populated scene",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "light_textures": {
+            "description": "Generate original native light textures from saved results; defaults true for solid Renderer. Explicit false renders geometry only",
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "output_path": {
+            "description": "New PNG destination; existing files are never overwritten",
+            "type": "string"
+          },
+          "path": {
+            "description": "Saved EVO project containing the native model and calculation results",
+            "type": "string"
+          },
+          "texture_timeout_seconds": {
+            "description": "Native light-texture deadline 1..180 seconds; default 120",
+            "type": "integer"
+          },
+          "view_mode": {
+            "description": "Original DIALux ViewMode name; default Solid for Renderer and Wireframe otherwise",
+            "type": "string"
+          },
+          "view_type": {
+            "description": "Original DIALux ViewType name; default Renderer. FloorPlan provides native plan geometry",
+            "type": "string"
+          },
+          "width": {
+            "description": "Image width 64..8192; defaults to 1600",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "output_path"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_render_native",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Search and paginate original rows in the user's standard PDF using Go. The user confirms the applicable row. No substitution of other national standards.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Page size from 1 to 100; defaults to 20",
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "pdf_path": {
+            "type": "string"
+          },
+          "query": {
+            "description": "Search terms as written in the source standard; the tool does not select the applicable standard or row",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_search_standard",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Call original internal APIs inside a real evo session. Use ping/status for actual roots, describe for member signatures, get/set for real members, invoke for real native methods, construct for original types, screenshot for original IView.MakeScreenshot, export_report for original DIALux report creation and Stimulsoft PDF export. Select ambiguous overloads with parameter_types. Pass native object refs as {\"$ref\":\"@1\"}; follow returned refs for inspection. transaction=true uses the original project transaction. A returned Task is a handle with actual state, never proof of completion. Native calculation and report entitlement checks remain authoritative. No custom solver, heatmap, PDF layout, UIA or input synthesis. Explicit mutation calls can change the target project; save through original APIs before closing.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "arguments": {
+            "description": "Original CLR method or constructor arguments; use {\"$ref\":\"@1\"} for an inspected native object",
+            "items": true,
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "height": {
+            "description": "Original screenshot height, 64..8192; default 1000; maximum 32 million pixels",
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "operation": {
+            "description": "ping, status, describe, get, set, invoke, construct, screenshot, or export_report",
+            "type": "string"
+          },
+          "output_path": {
+            "description": "New PNG for screenshot or new PDF for export_report",
+            "type": "string"
+          },
+          "parameter_types": {
+            "description": "Exact full CLR parameter type names to select an overload",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "path": {
+            "description": "Native root/property chain, such as project_manager.Project or @1.Property. Invoke uses the final segment as method name",
+            "type": "string"
+          },
+          "pid": {
+            "description": "Actual evo PID returned by dialux_session_start",
+            "type": "integer"
+          },
+          "report_mode": {
+            "description": "Optional original native ReportMode enum name",
+            "type": "string"
+          },
+          "timeout_seconds": {
+            "description": "IPC deadline 1..240 seconds, default 60. A timeout does not undo a native operation",
+            "type": "integer"
+          },
+          "transaction": {
+            "description": "Execute mutation inside the original DIALux project transaction",
+            "type": "boolean"
+          },
+          "type_name": {
+            "description": "Full original vendor CLR type for construct or static invoke",
+            "type": "string"
+          },
+          "value": {
+            "description": "Original property or field value for set"
+          },
+          "width": {
+            "description": "Original screenshot width, 64..8192; default 1600",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pid",
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_session_call",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Launch the actual installed evo executable with a process-local .NET startup hook and an internal API pipe. Optional path opens an existing EVO. Returns the actual PID and original registered modules. All later calls execute on this real application's dispatcher and operate its real modules/model; prior desktop instances are preserved. No UI Automation, clicks, mouse, keyboard, global hooks or vendor binary modification.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Optional existing EVO project; omit to start an empty actual application session",
+            "type": "string"
+          },
+          "startup_timeout_seconds": {
+            "description": "Startup readiness deadline, 1 to 240 seconds; defaults to 120",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "dialux_session_start",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the Windows DIALux installation, executable version and process window titles.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "dialux_status",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "executable": {
+            "type": "string"
+          },
+          "file_version": {
+            "type": "string"
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "platform": {
+            "type": "string"
+          },
+          "processes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "window_title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "window_title"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "platform",
+          "installed",
+          "processes",
+          "limitations"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Validate declared project, engineering, calculation and approval evidence before advancing to inventory, design, calculate, optimize or release. Returns all stage blockers with JSON Pointers. Each gate validates the supplied records and makes no file, model or result changes.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "applicability": {
+            "additionalProperties": false,
+            "properties": {
+              "basis": {
+                "description": "Project, authority, tender or contract basis that makes these requirements applicable",
+                "type": "string"
+              },
+              "confirmed": {
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "evidence_id": {
+                "type": "string"
+              },
+              "jurisdiction": {
+                "type": "string"
+              },
+              "standard_edition": {
+                "type": "string"
+              }
+            },
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "approvals": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "description": "run_calculation, run_optimization or release_report",
+                  "type": "string"
+                },
+                "approved_at": {
+                  "description": "RFC3339 timestamp",
+                  "type": "string"
+                },
+                "approved_by": {
+                  "description": "Human reviewer named in the approval record",
+                  "type": "string"
+                },
+                "record_evidence_id": {
+                  "type": "string"
+                },
+                "result_sha256": {
+                  "description": "Digest of the exact result covered by a release approval",
+                  "type": "string"
+                },
+                "scope_revision": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "action",
+                "scope_revision",
+                "approved_by",
+                "approved_at",
+                "record_evidence_id"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "artifacts": {
+            "description": "Source and result evidence referenced by ID throughout the brief",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "locator": {
+                  "description": "Local path, publication URL or auditable record identifier",
+                  "type": "string"
+                },
+                "role": {
+                  "description": "Purpose of the evidence, such as geometry, site_survey, requirement, photometry, backup or result",
+                  "type": "string"
+                },
+                "sha256": {
+                  "description": "Digest of the actual source or evidence artifact when required by a gate",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "role",
+                "locator"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "calculation": {
+            "additionalProperties": false,
+            "properties": {
+              "backup_evidence_id": {
+                "type": "string"
+              },
+              "expected_tool_schema_sha256": {
+                "type": "string"
+              },
+              "expected_vendor_build": {
+                "type": "string"
+              },
+              "input_project_evidence_id": {
+                "description": "Exact saved EVO or prepared input artifact for the scratch calculation",
+                "type": "string"
+              },
+              "input_project_sha256": {
+                "description": "Digest of the project revision to calculate",
+                "type": "string"
+              },
+              "interreflection_required": {
+                "description": "Whether cross-room light exchange is material to the requested result",
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "mode": {
+                "description": "full_project or room_independent; independent rooms do not exchange light",
+                "type": "string"
+              },
+              "observed_tool_schema_sha256": {
+                "type": "string"
+              },
+              "observed_vendor_build": {
+                "type": "string"
+              },
+              "room_ids": {
+                "description": "Explicit room scope; whole-floor claims require every room to be included",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "scene_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "scope_evidence_id": {
+                "type": "string"
+              }
+            },
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "geometry": {
+            "additionalProperties": false,
+            "properties": {
+              "alignment_confirmed": {
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "alignment_evidence_id": {
+                "type": "string"
+              },
+              "coordinate_basis": {
+                "description": "Document origin, axes and orientation used by the model",
+                "type": "string"
+              },
+              "known_dimension": {
+                "additionalProperties": false,
+                "properties": {
+                  "check_location": {
+                    "type": "string"
+                  },
+                  "expected_m": {
+                    "type": [
+                      "null",
+                      "number"
+                    ]
+                  },
+                  "observed_source_units": {
+                    "type": [
+                      "null",
+                      "number"
+                    ]
+                  },
+                  "reference_evidence_id": {
+                    "description": "Independent evidence for the actual length",
+                    "type": "string"
+                  },
+                  "tolerance_m": {
+                    "description": "Explicit accepted measurement difference in metres; no default",
+                    "type": [
+                      "null",
+                      "number"
+                    ]
+                  }
+                },
+                "type": [
+                  "null",
+                  "object"
+                ]
+              },
+              "meters_per_source_unit": {
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "model_evidence_id": {
+                "type": "string"
+              },
+              "source_length_unit": {
+                "description": "Explicit m, cm, mm, ft or in",
+                "type": "string"
+              },
+              "topology_confirmed": {
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "topology_evidence_id": {
+                "type": "string"
+              }
+            },
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "luminaires": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "article": {
+                  "type": "string"
+                },
+                "assignment_evidence_id": {
+                  "description": "Evidence of the exact approved product and its scene/model assignment",
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "manufacturer": {
+                  "type": "string"
+                },
+                "photometry_evidence_id": {
+                  "type": "string"
+                },
+                "photometry_format": {
+                  "description": "ies, ldt, uld or native_project",
+                  "type": "string"
+                },
+                "variant": {
+                  "description": "Exact optic, output and options where these affect photometry",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "optimization": {
+            "additionalProperties": false,
+            "properties": {
+              "adjustable_inputs": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "checkpoint_id": {
+                "description": "Evidence artifact identifying the baseline checkpoint to restore",
+                "type": "string"
+              },
+              "fixed_constraints": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "max_candidates": {
+                "description": "Explicit 1 to 25 candidate evaluations per run",
+                "type": "integer"
+              },
+              "max_minutes": {
+                "description": "Explicit 1 to 120 minute wall-clock budget per run",
+                "type": "integer"
+              },
+              "objective": {
+                "type": "string"
+              },
+              "stop_condition": {
+                "type": "string"
+              }
+            },
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "project_id": {
+            "description": "Stable project identifier",
+            "type": "string"
+          },
+          "review": {
+            "additionalProperties": false,
+            "properties": {
+              "all_required_surfaces_checked": {
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "completed": {
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "engine": {
+                "description": "Must identify DIALux evo for calculation result review",
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "open_blocking_issues": {
+                "type": [
+                  "null",
+                  "integer"
+                ]
+              },
+              "qa_record_evidence_id": {
+                "type": "string"
+              },
+              "result_evidence_id": {
+                "type": "string"
+              },
+              "result_project_sha256": {
+                "description": "Digest of the input project revision used by these results",
+                "type": "string"
+              },
+              "room_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "scene_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "rooms": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "boundary_evidence_id": {
+                  "description": "Source drawing, model or reviewed boundary evidence for this room",
+                  "type": "string"
+                },
+                "criteria": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "citation": {
+                        "description": "Standard edition and table/row/clause or project requirement reference",
+                        "type": "string"
+                      },
+                      "direction": {
+                        "description": "minimum or maximum",
+                        "type": "string"
+                      },
+                      "evidence_id": {
+                        "type": "string"
+                      },
+                      "limit": {
+                        "type": [
+                          "null",
+                          "number"
+                        ]
+                      },
+                      "metric": {
+                        "description": "average_lx, minimum_lx, uniformity_u0, ugr, ra, daylight_autonomy or explicit custom metric",
+                        "type": "string"
+                      },
+                      "surface_id": {
+                        "type": "string"
+                      },
+                      "unit": {
+                        "description": "lx, ratio, index, or a sourced unit for a custom metric",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "floor_id": {
+                  "type": "string"
+                },
+                "height_m": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "luminaire_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "maintenance_factor": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "physical_evidence_id": {
+                  "type": "string"
+                },
+                "placement_evidence_id": {
+                  "description": "Per-room positions, mounting heights, orientation and layout revision",
+                  "type": "string"
+                },
+                "reflectance": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ceiling": {
+                      "type": [
+                        "null",
+                        "number"
+                      ]
+                    },
+                    "floor": {
+                      "type": [
+                        "null",
+                        "number"
+                      ]
+                    },
+                    "walls": {
+                      "type": [
+                        "null",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": [
+                    "null",
+                    "object"
+                  ]
+                },
+                "surfaces": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "extent_evidence_id": {
+                        "description": "Source for the applicable task area, plane or observer/viewing geometry",
+                        "type": "string"
+                      },
+                      "height_m": {
+                        "description": "Height above finished floor; use zero for a floor surface",
+                        "type": [
+                          "null",
+                          "number"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "description": "horizontal, vertical, cylindrical, wall, ceiling, floor, observer or other",
+                        "type": "string"
+                      },
+                      "marginal_band_m": {
+                        "description": "Explicit excluded margin for a horizontal, floor or ceiling evaluation surface",
+                        "type": [
+                          "null",
+                          "number"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "use": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "schema_version": {
+            "description": "Brief schema version; use 1",
+            "type": "integer"
+          },
+          "scope_revision": {
+            "description": "Current design and evidence revision; change it after material changes",
+            "type": "string"
+          },
+          "target_stage": {
+            "description": "One of inventory, design, calculate, optimize or release",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "target_stage"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_validate_brief",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_boundary": {
+            "type": "string"
+          },
+          "gates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "issues": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "description": "JSON Pointer to the item needing attention",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "path",
+                      "message"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "required_for_target": {
+                  "type": "boolean"
+                },
+                "stage": {
+                  "type": "string"
+                },
+                "status": {
+                  "description": "ready, blocked, waiting_for_prior_stage, or not_requested",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stage",
+                "required_for_target",
+                "status",
+                "issues"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "next_stage": {
+            "description": "First required stage with an unresolved blocker",
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "integer"
+          },
+          "status": {
+            "description": "ready or blocked for the requested evidence gate",
+            "type": "string"
+          },
+          "target_stage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "target_stage",
+          "status",
+          "gates",
+          "evidence_boundary"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

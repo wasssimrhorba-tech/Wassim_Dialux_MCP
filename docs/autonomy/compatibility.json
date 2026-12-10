@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "upstream_target": {
+    "project_factory_version": "5.14.0.6",
+    "source": "https://github.com/FaintGhost/go-dialux-mcp/blob/main/docs/rea-analysis.md",
+    "relationship": "Reference baseline from upstream, not an alternate locally qualified build."
+  },
+  "verified_local_build": {
+    "platform": "windows",
+    "architecture": "x64",
+    "launcher_version": "5.14.1.2",
+    "engine_version": "5.14.1.2",
+    "project_factory_version": "5.14.1.2"
+  },
+  "host_requirements": {
+    "native_target_framework": "net8.0-windows",
+    "mutation_interface": "Private DIALux application interfaces, qualified by specific build and fixture.",
+    "status_probe": "scripts/check-mcp-contract.ps1 -Mode Verify"
+  },
+  "contract": {
+    "baseline": "docs/autonomy/mcp-contract.baseline.json",
+    "origin": "Live MCP stdio initialize, paginated tools/list and dialux_status, plus local file and assembly versions.",
+    "canonical_sha256": "UTF-8 compact JSON, recursive ordinal object keys, ordinal tool names and original array order. Includes tool name, description, input schema, output schema, annotations and execution descriptor.",
+    "excluded_from_hash": ["paths", "process IDs", "RPC identifiers", "cursors", "capture time", "volatile top-level runtime metadata"],
+    "posture_after_success": "Follow stage-specific workflow, independent engineering checks and applicable human approval. The check is a workflow gate and does not intercept native mutations.",
+    "posture_after_mismatch_or_failure": "Read-only diagnostics only. Block native/session mutations and production export until the affected capabilities have been independently requalified and the reviewed baseline deliberately replaced.",
+    "baseline_update": "Capture into a separate unused candidate path, review tool additions/removals/changes, run affected disposable fixture tests, verify and explicitly promote the candidate. Never recapture automatically in response to a failure."
+  },
+  "guardrails": {
+    "session": "A qualifying installed engine and a passing contract do not authorize writes. Scope mutations to an approved disposable project copy with recoverable backup and source identity checks.",
+    "automatic_demotions": ["Build mismatch", "MCP schema drift", "Unexplained engineering result divergence", "Failed rollback or unreadable working copy", "Timeout with unconfirmed native state"]
+  }
+}

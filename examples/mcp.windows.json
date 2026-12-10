@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dialux": {
+      "command": "C:\\Projects\\Wassim_Dialux_MCP\\bin\\dialux-mcp.exe",
+      "args": ["--project-root", "C:\\Projects\\Wassim_Dialux_MCP"]
+    }
+  }
+}

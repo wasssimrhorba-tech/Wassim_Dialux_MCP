@@ -1,0 +1,45 @@
+{
+  "scope": "Selected static PE/CLI metadata and CIL inspection; not runtime or compatibility proof",
+  "inspection_tool": "REA 6.7.0",
+  "native_target": {
+    "platform": "windows/amd64",
+    "dialux_evo": "14",
+    "assembly_version": "5.14.0.6",
+    "framework": ".NET 8"
+  },
+  "assemblies": [
+    {
+      "name": "DIALux_x64.dll",
+      "version": "5.14.0.6",
+      "sha256": "f40aa1ea000d466a36d1650a4978dfc6598ce07cbae529c00f432bc472c1150b"
+    },
+    {
+      "name": "Dialux.ImportStf.dll",
+      "version": "5.14.0.6",
+      "sha256": "925aa70dde506944cfb060d98decad8b03312d4040d8bb585f3710634d5fc896"
+    },
+    {
+      "name": "Dialux.InteractionFileHandling.dll",
+      "version": "5.14.0.6",
+      "sha256": "9d4944310a48f219ba718d58ea947e05aca1ece4d99f02047a1818ac84b32bd7"
+    },
+    {
+      "name": "Dialux.Persistence.dll",
+      "version": "5.14.0.6",
+      "sha256": "ecb4914a5098a83742122e8abb68128f5da3f4f40ef7806e1d84a1237591326c"
+    }
+  ],
+  "limitations": [
+    "Static inspection does not load or execute target assemblies.",
+    "Selected member and string coverage can be partial because of metadata diagnostics and obfuscation.",
+    "Tokens and offsets are meaningful only for their exact assembly identity.",
+    "Presence or absence of a string is not proof of a usable or missing automation API.",
+    "Model loading, desktop opening, calculation, rendering and report export require separate execution evidence.",
+    "These identities do not establish compatibility with other DIALux builds."
+  ],
+  "contracts": [
+    "rea-analysis.md",
+    "dialux-automation-contract.md",
+    "dialux-location-contract.md"
+  ]
+}

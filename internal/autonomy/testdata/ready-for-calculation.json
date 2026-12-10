@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "target_stage": "calculate",
+  "project_id": "synthetic-office-smoke",
+  "scope_revision": "rev-a",
+  "artifacts": [
+    {
+      "id": "geometry",
+      "role": "geometry",
+      "locator": "fixture://drawings/synthetic-office.dwg",
+      "sha256": "1643a2103e652483d3ce41b57dd27f753479385a98738874caa96f299bb704d0"
+    },
+    {
+      "id": "survey",
+      "role": "site_survey",
+      "locator": "fixture://survey/control-dimension-1"
+    },
+    {
+      "id": "qa-plan",
+      "role": "geometry_qa",
+      "locator": "fixture://qa/coordinates-and-room-topology"
+    },
+    {
+      "id": "requirements",
+      "role": "project_instruction",
+      "locator": "fixture://brief/client-requirements-rev-a"
+    },
+    {
+      "id": "physical",
+      "role": "physical_parameters",
+      "locator": "fixture://record/room-finishes-maintenance-and-heights"
+    },
+    {
+      "id": "task-layout",
+      "role": "surface_geometry",
+      "locator": "fixture://drawing/task-plane-and-occupancy"
+    },
+    {
+      "id": "luminaire",
+      "role": "photometry",
+      "locator": "fixture://photometry/synthetic-workflow-product.ies",
+      "sha256": "690231ae1d35e6b96780a3f690b434adf29e9b8163f91a16df8404819af7af6a"
+    },
+    {
+      "id": "layout",
+      "role": "placement",
+      "locator": "fixture://model/luminaire-layout-rev-a"
+    },
+    {
+      "id": "scope",
+      "role": "calculation_scope",
+      "locator": "fixture://scope/scope-revision-a"
+    },
+    {
+      "id": "input",
+      "role": "calculation_input",
+      "locator": "fixture://models/synthetic-office-rev-a.evo",
+      "sha256": "7b24a09aa32c03cc5e0010ce9f208ec5af2485bc90ef71248fca0f9a1c45f7e6"
+    },
+    {
+      "id": "backup",
+      "role": "backup",
+      "locator": "fixture://backup/synthetic-office-rev-a.evo",
+      "sha256": "7b24a09aa32c03cc5e0010ce9f208ec5af2485bc90ef71248fca0f9a1c45f7e6"
+    },
+    {
+      "id": "authorization",
+      "role": "human_approval",
+      "locator": "fixture://approval/calculate-rev-a",
+      "sha256": "b027834f7297c3676cfc1909d9805bc490f1740b58b926856ef628df6a903bbc"
+    }
+  ],
+  "geometry": {
+    "model_evidence_id": "geometry",
+    "source_length_unit": "mm",
+    "meters_per_source_unit": 0.001,
+    "known_dimension": {
+      "check_location": "between survey points A and B",
+      "reference_evidence_id": "survey",
+      "expected_m": 5,
+      "observed_source_units": 5000,
+      "tolerance_m": 0.01
+    },
+    "coordinate_basis": "control point A is the origin and survey A–B is +X",
+    "alignment_evidence_id": "qa-plan",
+    "topology_evidence_id": "qa-plan",
+    "alignment_confirmed": true,
+    "topology_confirmed": true
+  },
+  "applicability": {
+    "jurisdiction": "Synthetic exercise only",
+    "basis": "Accepted synthetic exercise brief",
+    "standard_edition": "Synthetic client requirement rev A; no standards claim",
+    "evidence_id": "requirements",
+    "confirmed": true
+  },
+  "rooms": [
+    {
+      "id": "O1",
+      "floor_id": "L0",
+      "use": "office task area",
+      "boundary_evidence_id": "geometry",
+      "height_m": 3,
+      "maintenance_factor": 0.8,
+      "reflectance": {
+        "ceiling": 0.7,
+        "walls": 0.5,
+        "floor": 0.2
+      },
+      "physical_evidence_id": "physical",
+      "surfaces": [
+        {
+          "id": "P1",
+          "kind": "horizontal",
+          "height_m": 0.8,
+          "marginal_band_m": 0.2,
+          "extent_evidence_id": "task-layout"
+        }
+      ],
+      "criteria": [
+        {
+          "surface_id": "P1",
+          "metric": "average_lx",
+          "unit": "lx",
+          "direction": "minimum",
+          "limit": 420,
+          "citation": "Synthetic client requirement rev A §3.1",
+          "evidence_id": "requirements"
+        }
+      ],
+      "luminaire_ids": [
+        "L1"
+      ],
+      "placement_evidence_id": "layout"
+    }
+  ],
+  "luminaires": [
+    {
+      "id": "L1",
+      "manufacturer": "Synthetic fixture maker",
+      "article": "SAMPLE-01",
+      "variant": "Synthetic 45 degree 3500 K configuration",
+      "photometry_format": "ies",
+      "photometry_evidence_id": "luminaire",
+      "assignment_evidence_id": "layout"
+    }
+  ],
+  "calculation": {
+    "mode": "full_project",
+    "scene_ids": [
+      "S1"
+    ],
+    "room_ids": [
+      "O1"
+    ],
+    "interreflection_required": true,
+    "scope_evidence_id": "scope",
+    "input_project_evidence_id": "input",
+    "input_project_sha256": "7b24a09aa32c03cc5e0010ce9f208ec5af2485bc90ef71248fca0f9a1c45f7e6",
+    "backup_evidence_id": "backup",
+    "expected_vendor_build": "5.14.1.2",
+    "observed_vendor_build": "5.14.1.2",
+    "expected_tool_schema_sha256": "d3db574e98984744f918cc304a61c2757fb8efb3cb6f03e42c29786dd8f9598c",
+    "observed_tool_schema_sha256": "d3db574e98984744f918cc304a61c2757fb8efb3cb6f03e42c29786dd8f9598c"
+  },
+  "approvals": [
+    {
+      "action": "run_calculation",
+      "scope_revision": "rev-a",
+      "approved_by": "Synthetic reviewer",
+      "approved_at": "2026-12-10T20:00:00Z",
+      "record_evidence_id": "authorization"
+    }
+  ]
+}

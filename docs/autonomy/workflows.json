@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "brief_schema": "internal/autonomy/schemas/project-brief.schema.json",
+  "contract_baseline": "docs/autonomy/mcp-contract.baseline.json",
+  "brief_validator": "dialux_validate_brief",
+  "contract_preflight": "scripts/check-mcp-contract.ps1 -Mode Verify",
+  "tool_access": {
+    "read": "Observe source inputs or evaluate supplied evidence without editing the project.",
+    "cache": "Read source inputs while allowing local scratch or converter/cache artifacts.",
+    "session_start": "Launch a dedicated process with an authorized working copy and use its returned PID only.",
+    "session_read": "Observe original native state in that PID without changing the project.",
+    "artifact_write": "Create a new authorized local artifact with a separate path from sources.",
+    "project_copy_write": "Run a qualified calculation or edit an authorized working copy after applicable gates. Only qualified methods, signatures and inputs may be invoked."
+  },
+  "gate_policy": {
+    "ready_status": "ready",
+    "block_unready_stage": true,
+    "contract_mismatch_posture": "independent_read_only_diagnostics",
+    "reuse_requires_unchanged": ["input_sha256", "scope_revision", "tool_schema_sha256", "vendor_build", "calculation_basis_and_scope"],
+    "suppress_reuse_when_outcome_unknown": true
+  },
+  "stages": [
+    {
+      "id": "inventory",
+      "requires_stages": [],
+      "approval_action": null,
+      "routes": [
+        { "tool": "dialux_status", "access": "read" },
+        { "tool": "dialux_read_plan", "access": "cache" },
+        { "tool": "dialux_read_export", "access": "cache" },
+        { "tool": "dialux_inspect_pdf", "access": "cache" },
+        { "tool": "dialux_read_stf", "access": "read" },
+        { "tool": "dialux_read_native", "access": "read" },
+        { "tool": "dialux_session_start", "access": "session_start", "when": "Isolated read is inadequate and the working-copy desktop observation is authorized." },
+        { "tool": "dialux_session_call", "access": "session_read", "operations": ["status"], "when": "Check the actual PID, readiness and project path." },
+        { "tool": "dialux_project_snapshot", "access": "session_read", "when": "Inventory the ready project. Page only when additional coverage is required." }
+      ],
+      "exit_evidence": ["Input locators, hashes and coordinated revision; explicit requested and observed coverage; unresolved inputs recorded."],
+      "reuse_when": "Reuse the last matching covered inventory while the revision and runtime remain stable."
+    },
+    {
+      "id": "design",
+      "requires_stages": ["inventory"],
+      "approval_action": null,
+      "routes": [
+        { "tool": "dialux_inspect_photometry", "access": "read" },
+        { "tool": "dialux_search_standard", "access": "cache", "when": "Only a supported user-authorized UNE PDF. For other authorities record independently confirmed source evidence." },
+        { "tool": "dialux_get_standard", "access": "cache", "when": "Read the confirmed row from the supported user-authorized UNE PDF." },
+        { "tool": "dialux_estimate_luminaires", "access": "read" },
+        { "tool": "dialux_layout_luminaires", "access": "read" },
+        { "tool": "dialux_create_stf", "access": "artifact_write", "when": "Explicit approved dimensions and parameters with a new output path." }
+      ],
+      "exit_evidence": ["Independent geometry scale, origin, validated room and task-surface geometry, and applicable sourced criteria.", "Documented assumptions, photometry, assignments and prospective layout."],
+      "reuse_when": "Reuse only for matching geometry, task use, requirement source, photometry and other design inputs."
+    },
+    {
+      "id": "calculate",
+      "requires_stages": ["inventory", "design"],
+      "approval_action": "run_calculation",
+      "routes": [
+        { "tool": "dialux_prepare_native", "access": "project_copy_write", "when": "Use only the qualified isolated workflow with explicit inputs and a new EVO output." },
+        { "tool": "dialux_session_start", "access": "session_start", "when": "Use the authorized copy for a qualified desktop calculation." },
+        { "tool": "dialux_session_call", "access": "session_read", "operations": ["status", "describe", "get"] },
+        { "tool": "dialux_session_call", "access": "project_copy_write", "operations": ["invoke"], "when": "Use separately qualified original calculation and save entry points for the intended build and mode." },
+        { "tool": "dialux_project_snapshot", "access": "session_read", "when": "Record scene and result-state evidence. Check actual values and coverage through matching native evidence." },
+        { "tool": "dialux_check_results", "access": "read" },
+        { "tool": "dialux_check_export", "access": "cache", "when": "Supported licensed UNE PDF and matching DWG/DXF export with known scope." }
+      ],
+      "exit_evidence": ["Pinned engine build and verified tool contract, verified working copy and backup, current approval.", "Native completion, identified calculation mode and scene, checked result surfaces and recorded missing metrics."],
+      "reuse_when": "Reuse a completed native result only when project, scope, engine, scene, surfaces and calculation settings match."
+    },
+    {
+      "id": "optimize",
+      "requires_stages": ["inventory", "design", "calculate"],
+      "approval_action": "run_optimization",
+      "reuses_stage_routes": ["calculate"],
+      "routes": [
+        { "tool": "dialux_rank_candidates", "access": "read", "when": "The approved objective is minimum installed power and comparable candidates already have scoped QA records." }
+      ],
+      "exit_evidence": ["Approved objective, edit constraints, checkpoint, candidate and time budget, and stop condition.", "Hashed native evidence and scoped QA for each evaluated candidate on the shared basis. Any recommendation remains for human review."],
+      "reuse_when": "Reapply the calculation reuse conditions for each candidate. Stop on the approved budget, stop criterion or uncertain native state."
+    },
+    {
+      "id": "release",
+      "requires_stages": ["inventory", "design", "calculate"],
+      "approval_action": "release_report",
+      "routes": [
+        { "tool": "dialux_session_start", "access": "session_start", "when": "Open the approved local review copy when a qualified session is not available." },
+        { "tool": "dialux_session_call", "access": "artifact_write", "operations": ["export_report", "screenshot"], "when": "Use approved output paths, scene, view and native report selection." },
+        { "tool": "dialux_inspect_pdf", "access": "cache" }
+      ],
+      "exit_evidence": ["Matched native result and review digest, checked report pages and scope, verified output hash and independent engineering review.", "External issuance requires explicit authorization. This workflow writes local artifacts only."],
+      "reuse_when": "Reuse a checked artifact only while the reviewed result digest, report selection, output hash and scope still match."
+    }
+  ],
+  "failure_recovery": [
+    { "condition": "contract_or_build_drift", "allow_mutation": false, "next_action": "Capture the delta and run targeted disposable requalification before approving a reviewed baseline." },
+    { "condition": "startup_timeout_or_project_not_ready", "allow_mutation": false, "next_action": "Inspect the launched PID, startup diagnostics and project path through status. Avoid duplicate launches while the prior outcome is unknown." },
+    { "condition": "isolated_archive_load_failure", "allow_mutation": false, "next_action": "Record the error and try authorized desktop observation of a copy. Verify saved results independently." },
+    { "condition": "native_timeout_or_unknown_outcome", "allow_mutation": false, "next_action": "Inspect live state and destination. Wait or escalate while the previous operation may still run." },
+    { "condition": "missing_or_empty_report_results", "allow_mutation": false, "next_action": "Check completion, scene, scope, surfaces and selected pages. Any necessary recalculation must pass the calculate gate on a copy." },
+    { "condition": "numeric_divergence_or_failed_save", "allow_mutation": false, "next_action": "Preserve both artifacts and the audit record. Investigate settings and inputs before resuming with a verified copy." }
+  ]
+}

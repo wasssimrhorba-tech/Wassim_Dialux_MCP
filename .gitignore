@@ -1,0 +1,42 @@
+# Build and local runtime output
+/bin/
+/dialux-mcp
+/dialux-mcp.exe
+/native/bin/
+/native/obj/
+/native-session/bin/
+/native-session/obj/
+/native-session-checks/bin/
+/native-session-checks/obj/
+/cache/
+/output/
+
+# User inputs, saved designs and private reverse-engineering evidence
+/material/
+/salida/
+/analysis/
+/*.pdf
+
+# Local development environments and OS files
+/.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Keep local project and release evidence outside the source snapshot
+/work/
+/outputs/
+*.evo
+*.dwg
+*.dxf
+*.ies
+*.ldt
+*.stf
+*.pdf
+*.dll
+*.exe
+*.pdb
+*.zip
+.env
+.env.*

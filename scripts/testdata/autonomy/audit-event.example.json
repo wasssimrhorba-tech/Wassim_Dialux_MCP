@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-10T12:00:00Z",
+  "project_id": "synthetic-office",
+  "scope_revision": "fixture-v1",
+  "runtime": {
+    "server_version": "1.0.0",
+    "protocol_version": "2025-03-26",
+    "contract_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "dialux_version": "5.14.1.2",
+    "pid": 12345
+  },
+  "event_id": "event-1",
+  "stage": "inventory",
+  "action": "dialux_project_snapshot",
+  "execution_context": "running_evo_process",
+  "input_artifacts": [
+    {
+      "ref": "fixtures/example-office.evo",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "output_artifacts": [],
+  "outcome": "observed",
+  "state_before": "Dedicated sample is loaded.",
+  "state_after": "Read-only inventory returned one room."
+}

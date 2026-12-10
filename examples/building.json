@@ -1,0 +1,21 @@
+{
+  "project": "Explicit STF demonstration",
+  "author": "Demo author",
+  "output_path": "demo-room.stf",
+  "overwrite": false,
+  "rooms": [
+    {
+      "name": "Demo room",
+      "floor": "Ground floor",
+      "contour_m": [[0, 0], [6, 0], [6, 4], [0, 4]],
+      "height_m": 3,
+      "workplane_m": 0.85,
+      "maintenance_factor": 0.8,
+      "reflectance_ceiling": 0.7,
+      "reflectance_walls": 0.5,
+      "reflectance_floor": 0.2,
+      "marginal_zone_m": 0.5
+    }
+  ],
+  "luminaire_types": []
+}

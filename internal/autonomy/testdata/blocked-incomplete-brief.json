@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "target_stage": "calculate",
+  "project_id": "synthetic-incomplete",
+  "artifacts": [
+    {
+      "id": "drawing",
+      "role": "geometry",
+      "locator": "fixture://drawings/unsigned-office.dwg"
+    }
+  ]
+}

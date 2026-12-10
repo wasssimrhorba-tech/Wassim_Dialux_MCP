@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-10T12:00:00Z",
+  "project_id": "synthetic-office",
+  "scope_revision": "fixture-v1",
+  "runtime": {
+    "server_version": "1.0.0",
+    "protocol_version": "2025-03-26",
+    "contract_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "dialux_version": "5.14.1.2",
+    "pid": 12345
+  },
+  "run_id": "qa-1",
+  "scope": "full_project",
+  "checks": [
+    {
+      "id": "native-archive-readback",
+      "status": "pass",
+      "observation": "A saved disposable model reopens in the dedicated session.",
+      "evidence": [
+        {
+          "ref": "fixtures/example-office.evo",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    {
+      "id": "observer-glare",
+      "status": "inconclusive",
+      "observation": "No observer grid is attached.",
+      "evidence": []
+    }
+  ],
+  "overall": "inconclusive",
+  "limitations": [
+    "Glare is unavailable on this synthetic fixture. No design verdict is issued."
+  ]
+}

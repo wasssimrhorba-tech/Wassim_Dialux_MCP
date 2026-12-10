@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer"
+    },
+    "target_stage": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "description": "ready or blocked for the requested evidence gate"
+    },
+    "next_stage": {
+      "type": "string",
+      "description": "First required stage with an unresolved blocker"
+    },
+    "gates": {
+      "type": [
+        "null",
+        "array"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "required_for_target": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "description": "ready, blocked, waiting_for_prior_stage, or not_requested"
+          },
+          "issues": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "JSON Pointer to the item needing attention"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "path",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "stage",
+          "required_for_target",
+          "status",
+          "issues"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "evidence_boundary": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "target_stage",
+    "status",
+    "gates",
+    "evidence_boundary"
+  ],
+  "additionalProperties": false
+}

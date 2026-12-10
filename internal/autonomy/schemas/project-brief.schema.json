@@ -1,0 +1,581 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "description": "Brief schema version; use 1"
+    },
+    "target_stage": {
+      "type": "string",
+      "description": "One of inventory, design, calculate, optimize or release"
+    },
+    "project_id": {
+      "type": "string",
+      "description": "Stable project identifier"
+    },
+    "scope_revision": {
+      "type": "string",
+      "description": "Current design and evidence revision; change it after material changes"
+    },
+    "artifacts": {
+      "type": [
+        "null",
+        "array"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "description": "Purpose of the evidence, such as geometry, site_survey, requirement, photometry, backup or result"
+          },
+          "locator": {
+            "type": "string",
+            "description": "Local path, publication URL or auditable record identifier"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Digest of the actual source or evidence artifact when required by a gate"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "locator"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Source and result evidence referenced by ID throughout the brief"
+    },
+    "geometry": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "model_evidence_id": {
+          "type": "string"
+        },
+        "source_length_unit": {
+          "type": "string",
+          "description": "Explicit m, cm, mm, ft or in"
+        },
+        "meters_per_source_unit": {
+          "type": [
+            "null",
+            "number"
+          ]
+        },
+        "known_dimension": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "check_location": {
+              "type": "string"
+            },
+            "reference_evidence_id": {
+              "type": "string",
+              "description": "Independent evidence for the actual length"
+            },
+            "expected_m": {
+              "type": [
+                "null",
+                "number"
+              ]
+            },
+            "observed_source_units": {
+              "type": [
+                "null",
+                "number"
+              ]
+            },
+            "tolerance_m": {
+              "type": [
+                "null",
+                "number"
+              ],
+              "description": "Explicit accepted measurement difference in metres; no default"
+            }
+          },
+          "additionalProperties": false
+        },
+        "coordinate_basis": {
+          "type": "string",
+          "description": "Document origin, axes and orientation used by the model"
+        },
+        "alignment_evidence_id": {
+          "type": "string"
+        },
+        "topology_evidence_id": {
+          "type": "string"
+        },
+        "alignment_confirmed": {
+          "type": [
+            "null",
+            "boolean"
+          ]
+        },
+        "topology_confirmed": {
+          "type": [
+            "null",
+            "boolean"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "applicability": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "jurisdiction": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string",
+          "description": "Project, authority, tender or contract basis that makes these requirements applicable"
+        },
+        "standard_edition": {
+          "type": "string"
+        },
+        "evidence_id": {
+          "type": "string"
+        },
+        "confirmed": {
+          "type": [
+            "null",
+            "boolean"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "rooms": {
+      "type": [
+        "null",
+        "array"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "floor_id": {
+            "type": "string"
+          },
+          "use": {
+            "type": "string"
+          },
+          "boundary_evidence_id": {
+            "type": "string",
+            "description": "Source drawing, model or reviewed boundary evidence for this room"
+          },
+          "height_m": {
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "maintenance_factor": {
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "reflectance": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "ceiling": {
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "walls": {
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "floor": {
+                "type": [
+                  "null",
+                  "number"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "physical_evidence_id": {
+            "type": "string"
+          },
+          "surfaces": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "horizontal, vertical, cylindrical, wall, ceiling, floor, observer or other"
+                },
+                "height_m": {
+                  "type": [
+                    "null",
+                    "number"
+                  ],
+                  "description": "Height above finished floor; use zero for a floor surface"
+                },
+                "marginal_band_m": {
+                  "type": [
+                    "null",
+                    "number"
+                  ],
+                  "description": "Explicit excluded margin for a horizontal, floor or ceiling evaluation surface"
+                },
+                "extent_evidence_id": {
+                  "type": "string",
+                  "description": "Source for the applicable task area, plane or observer/viewing geometry"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "criteria": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "surface_id": {
+                  "type": "string"
+                },
+                "metric": {
+                  "type": "string",
+                  "description": "average_lx, minimum_lx, uniformity_u0, ugr, ra, daylight_autonomy or explicit custom metric"
+                },
+                "unit": {
+                  "type": "string",
+                  "description": "lx, ratio, index, or a sourced unit for a custom metric"
+                },
+                "direction": {
+                  "type": "string",
+                  "description": "minimum or maximum"
+                },
+                "limit": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "description": "Standard edition and table/row/clause or project requirement reference"
+                },
+                "evidence_id": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "luminaire_ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "placement_evidence_id": {
+            "type": "string",
+            "description": "Per-room positions, mounting heights, orientation and layout revision"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "luminaires": {
+      "type": [
+        "null",
+        "array"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "article": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string",
+            "description": "Exact optic, output and options where these affect photometry"
+          },
+          "photometry_format": {
+            "type": "string",
+            "description": "ies, ldt, uld or native_project"
+          },
+          "photometry_evidence_id": {
+            "type": "string"
+          },
+          "assignment_evidence_id": {
+            "type": "string",
+            "description": "Evidence of the exact approved product and its scene/model assignment"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "calculation": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "description": "full_project or room_independent; independent rooms do not exchange light"
+        },
+        "scene_ids": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "room_ids": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Explicit room scope; whole-floor claims require every room to be included"
+        },
+        "interreflection_required": {
+          "type": [
+            "null",
+            "boolean"
+          ],
+          "description": "Whether cross-room light exchange is material to the requested result"
+        },
+        "scope_evidence_id": {
+          "type": "string"
+        },
+        "input_project_evidence_id": {
+          "type": "string",
+          "description": "Exact saved EVO or prepared input artifact for the scratch calculation"
+        },
+        "input_project_sha256": {
+          "type": "string",
+          "description": "Digest of the project revision to calculate"
+        },
+        "backup_evidence_id": {
+          "type": "string"
+        },
+        "expected_vendor_build": {
+          "type": "string"
+        },
+        "observed_vendor_build": {
+          "type": "string"
+        },
+        "expected_tool_schema_sha256": {
+          "type": "string"
+        },
+        "observed_tool_schema_sha256": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "optimization": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "objective": {
+          "type": "string"
+        },
+        "adjustable_inputs": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixed_constraints": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "stop_condition": {
+          "type": "string"
+        },
+        "max_candidates": {
+          "type": "integer",
+          "description": "Explicit 1 to 25 candidate evaluations per run"
+        },
+        "max_minutes": {
+          "type": "integer",
+          "description": "Explicit 1 to 120 minute wall-clock budget per run"
+        },
+        "checkpoint_id": {
+          "type": "string",
+          "description": "Evidence artifact identifying the baseline checkpoint to restore"
+        }
+      },
+      "additionalProperties": false
+    },
+    "approvals": {
+      "type": [
+        "null",
+        "array"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "run_calculation, run_optimization or release_report"
+          },
+          "scope_revision": {
+            "type": "string"
+          },
+          "approved_by": {
+            "type": "string",
+            "description": "Human reviewer named in the approval record"
+          },
+          "approved_at": {
+            "type": "string",
+            "description": "RFC3339 timestamp"
+          },
+          "record_evidence_id": {
+            "type": "string"
+          },
+          "result_sha256": {
+            "type": "string",
+            "description": "Digest of the exact result covered by a release approval"
+          }
+        },
+        "required": [
+          "action",
+          "scope_revision",
+          "approved_by",
+          "approved_at",
+          "record_evidence_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "review": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "description": "Must identify DIALux evo for calculation result review"
+        },
+        "result_evidence_id": {
+          "type": "string"
+        },
+        "qa_record_evidence_id": {
+          "type": "string"
+        },
+        "result_project_sha256": {
+          "type": "string",
+          "description": "Digest of the input project revision used by these results"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "scene_ids": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "room_ids": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "completed": {
+          "type": [
+            "null",
+            "boolean"
+          ]
+        },
+        "all_required_surfaces_checked": {
+          "type": [
+            "null",
+            "boolean"
+          ]
+        },
+        "open_blocking_issues": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "target_stage"
+  ],
+  "additionalProperties": false
+}

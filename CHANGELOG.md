@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.0-preview.3
+
+- Add `dialux_show_room_results` to switch to a room, expand its native workplane result, and return calculated illuminance and uniformity.
+- Ship a prebuilt Windows x64 archive and a second-laptop setup guide. Native features use the local DIALux evo installation.
+- Document how to iterate lamp layouts with the original solver, inspect the room result, and export a native report.
+
 ## v0.1.0-preview.2
 
 - Add `dialux_set_room_profile` to select a room by live object ID, assign the matching office profile from the installed EN 12464-1:2021 catalog, and read back the new settings.

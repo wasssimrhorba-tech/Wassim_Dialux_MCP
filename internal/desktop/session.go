@@ -181,7 +181,7 @@ func (d Desktop) CallNativeSession(ctx context.Context, root string, in NativeSe
 		return nil, errors.New("pid must identify a started native evo session")
 	}
 	switch in.Operation {
-	case "ping", "status", "describe", "get", "set", "invoke", "construct", "screenshot", "export_report", "project_snapshot", "set_room_profile":
+	case "ping", "status", "describe", "get", "set", "invoke", "construct", "screenshot", "export_report", "project_snapshot", "set_room_profile", "show_room_results":
 	default:
 		return nil, errors.New("unsupported native session operation")
 	}

@@ -12,7 +12,7 @@
     "protocol_version": "2025-03-26",
     "version": "1.0.0"
   },
-  "tool_schema_sha256": "f94560912fa73c6f9751e737bcfac91a1ebc6b32d2cb80a121f7d923af10cce1",
+  "tool_schema_sha256": "63659cda0e1435cf11be948f69588c536f2308d08f23b6b47ceab9c90b085225",
   "tool_sha256": {
     "dialux_check_export": "8023a075f7408ec1e702e9c9fdc7ab7ed1f03ec55c78a45279d124a716fe4ff8",
     "dialux_check_results": "90d4c0886246432a160b637f743d7fe67211a5763f6d2d48dc55b1af01160953",
@@ -36,6 +36,7 @@
     "dialux_session_call": "f17c3292b54524992d403ab41056d8e9570aba886764539543dc438119074595",
     "dialux_session_start": "278989ff75b2ab379ccbb0458f99050b51b16dd9692e02b80a276444d6d5c1f1",
     "dialux_set_room_profile": "1ec4c0e84e113c8725d76bf50f98104c9a7f36066388924434df72ae8e9adb02",
+    "dialux_show_room_results": "973d80bce1bbe61e6831b11dd4a830b0f69436bce945e3a27bb6962d6c58e8e3",
     "dialux_status": "81024582e7e671de2704e6ec1e747410be32f521d81a2cb082340e897247b235",
     "dialux_validate_brief": "30851f78c394e598ad875574c34060fb5fea97c695260fdd7b67399af5f0f5e6"
   },
@@ -2600,6 +2601,39 @@
         "type": "object"
       },
       "name": "dialux_set_room_profile",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Show one room and expand its calculated workplane in the live DIALux evo 14.1 results monitor. Returns native average illuminance and uniformity for the active lighting scene. Changes the view only and requires current native results.",
+      "execution": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pid": {
+            "description": "PID returned by dialux_session_start",
+            "type": "integer"
+          },
+          "room_id": {
+            "description": "Native room ID from dialux_project_snapshot",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pid",
+          "room_id"
+        ],
+        "type": "object"
+      },
+      "name": "dialux_show_room_results",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"

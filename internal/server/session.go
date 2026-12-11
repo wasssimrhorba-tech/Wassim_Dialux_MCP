@@ -50,6 +50,22 @@ func addNativeSessionTools(s *mcp.Server, cfg Config) {
 	no, yes := false, true
 	app := desktop.Desktop{Executable: cfg.DIALuxPath}
 	mcp.AddTool(s, &mcp.Tool{
+		Name:        "dialux_show_room_results",
+		Description: "Show one room and expand its calculated workplane in the live DIALux evo 14.1 results monitor. Returns native average illuminance and uniformity for the active lighting scene. Changes the view only and requires current native results.",
+		Annotations: &mcp.ToolAnnotations{DestructiveHint: &no, OpenWorldHint: &no},
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in struct {
+		PID    int   `json:"pid" jsonschema:"PID returned by dialux_session_start"`
+		RoomID int64 `json:"room_id" jsonschema:"Native room ID from dialux_project_snapshot"`
+	}) (*mcp.CallToolResult, map[string]any, error) {
+		if in.RoomID < 1 {
+			return nil, nil, errors.New("room_id must be a positive native room ID")
+		}
+		out, err := app.CallNativeSession(ctx, cfg.Root, desktop.NativeSessionCall{
+			PID: in.PID, Operation: "show_room_results", RoomID: in.RoomID, TimeoutSeconds: 20,
+		})
+		return nil, out, err
+	})
+	mcp.AddTool(s, &mcp.Tool{
 		Name:        "dialux_session_start",
 		Description: "Launch the actual installed evo executable with a process-local .NET startup hook and an internal API pipe. Optional path opens an existing EVO. Returns the actual PID and original registered modules. All later calls execute on this real application's dispatcher and operate its real modules/model; prior desktop instances are preserved. No UI Automation, clicks, mouse, keyboard, global hooks or vendor binary modification.",
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: &no, OpenWorldHint: &no},

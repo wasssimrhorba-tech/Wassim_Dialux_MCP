@@ -310,6 +310,19 @@ def run_smoke(args):
                     "Startup did not confirm the requested scratch project.")
             project, calculation, totals, rooms, fixtures = check_page_inventory(mcp, pid, archive, args)
             check_existing_session_calls(mcp, pid, archive, project)
+            if args.show_room_results:
+                room = next(room for room in rooms if room.get("has_workplane"))
+                command = {"pid": pid, "room_id": room["id"]}
+                missing = mcp.call("dialux_show_room_results",
+                                   {**command, "room_id": 9223372036854775807}, allow_error=True)
+                require(missing.get("isError") is True, "Unknown room unexpectedly accepted.")
+                for _ in range(2):
+                    displayed = mcp.call("dialux_show_room_results", command)["result"]
+                    require(displayed["room_id"] == room["id"] and displayed["workplane_id"] > 0
+                            and displayed["panel_visible"] and displayed["row_expanded"]
+                            and displayed["light_scene_id"] == calculation["active_light_scene_id"]
+                            and displayed["average_lx"] >= 0 and 0 <= displayed["uniformity_u0"] <= 1,
+                            "Native workplane display verification failed.")
             if args.check_isolated_read:
                 native = mcp.call("dialux_read_native", {"path": str(archive)}, timeout=110)
                 require({(r["id"], r["name"]) for r in native["rooms"]} == {(r["id"], r["name"]) for r in rooms}
@@ -370,6 +383,7 @@ if __name__ == "__main__":
     parser.add_argument("--expect-room", action="append", help="Expected room name. Can be provided more than once.")
     parser.add_argument("--expect-fixture-count", type=bounded(1, 40000), help="Expected number of luminaires.")
     parser.add_argument("--check-isolated-read", action="store_true", help="Also compare the isolated archive reader against the live inventory.")
+    parser.add_argument("--show-room-results", action="store_true", help="Verify expanded native workplane results on a calculated fixture.")
     parser.add_argument("--check-room-profile", action="store_true",
                         help="Use a one-room calculated fixture on the European 2021 template with a profile other than 34.5.1.")
     parser.add_argument("--export-pdf", action="store_true", help="Also export and inspect basic integrity of a native PDF.")

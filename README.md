@@ -2,7 +2,11 @@
 
 An independent Windows x64 [Model Context Protocol](https://modelcontextprotocol.io/) server for lighting design with DIALux evo 14.1. It reads CAD drawings and PDFs, checks design inputs, generates STF, and runs calculation, rendering and PDF export with the installed DIALux application.
 
-The integration exposes 24 MCP tools, including live snapshots, room utilisation profile assignment, brief validation, result reuse and ranking by installed power. The integration is based on [FaintGhost/go-dialux-mcp](https://github.com/FaintGhost/go-dialux-mcp) and uses the official [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). PDF inspection uses embedded PDFium WebAssembly. The server does not require Python at runtime.
+**Created and maintained by Wassim** for this independent edition.
+
+The integration exposes 25 MCP tools, including live snapshots, room utilisation profile assignment, workplane results display, brief validation, result reuse and ranking by installed power. The server uses the official [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). PDF inspection uses embedded PDFium WebAssembly. The server does not require Python at runtime.
+
+This edition builds on the MIT-licensed [FaintGhost/go-dialux-mcp](https://github.com/FaintGhost/go-dialux-mcp). See [LICENSE](LICENSE) for the upstream notices.
 
 Native operations use the installed original DIALux code through an isolated .NET host or a bridge inside a dedicated evo process. They use no UI Automation, simulated mouse/keyboard input, desktop capture, substitute solver or replacement report renderer. The integration depends on private, build-specific interfaces and is not a vendor-supported automation API.
 
@@ -24,6 +28,10 @@ The scoped reference run covers a synthetic indoor room on build `5.14.1.2`: nat
 DIALux, its proprietary assemblies, licensed standards and user projects are not distributed. Vendor references use the local installation in place; the build does not copy or patch proprietary DLLs. Other DIALux versions require renewed compatibility work.
 
 For project intake, live inventory, qualification and safe optimization, use the [autonomy guide](docs/autonomy/index.md). The runtime contract, schemas and evidence gates complement the native tools.
+
+## Install on another laptop
+
+Download the Windows x64 ZIP from this repository's Releases and follow the [second-laptop setup guide](docs/SECOND-LAPTOP.md).
 
 ## Clone and build
 
@@ -126,6 +134,7 @@ The check also accepts `-Server <executable-path>` and `-TimeoutSeconds 30`. On 
 | `dialux_session_call` | Discover and call original objects, use project transactions, export original views and PDF reports |
 | `dialux_project_snapshot` | Inspect a dedicated live project and page room and luminaire inventory with active calculation status |
 | `dialux_set_room_profile` | Assign an office utilisation profile from the installed EN 12464-1:2021 catalog to a room by ID and read back its settings |
+| `dialux_show_room_results` | Show the chosen room and expand its calculated workplane in DIALux |
 | `dialux_validate_brief` | Check declared project evidence and identify blockers for the next engineering stage |
 | `dialux_rank_candidates` | Rank already calculated and QA-passing variants on the same design basis by installed power |
 | `dialux_check_reuse` | Check a saved result against the exact saved input, calculation basis and scoped QA evidence before recalculating |

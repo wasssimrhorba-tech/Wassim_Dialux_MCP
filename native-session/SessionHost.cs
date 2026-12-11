@@ -168,6 +168,7 @@ internal static class SessionHost
         if (!initialized) throw new InvalidOperationException("The original ModuleManager has not finished initialization. Call status until modules_initialized is true.");
         if (operation == "project_snapshot") return NativeProjectSnapshot.Run(roots, request);
         if (operation == "set_room_profile") return NativeRoomProfile.Run(roots, Api, request);
+        if (operation == "show_room_results") return NativeRoomResults.Run(roots, request);
         if (operation == "export_report") return NativeReportExport.Run(modules, request);
         if (operation == "screenshot") return NativeScreenshotExport.Run(modules, request);
         return Api.Execute(request);

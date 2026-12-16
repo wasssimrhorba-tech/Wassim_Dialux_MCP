@@ -21,11 +21,11 @@ namespace Wassim.Setup
         internal static readonly string StandardRoot = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Wassim_Dialux_MCP");
         internal readonly string Root, Folder;
-        internal readonly bool Remove, Check, Offline, SkipOda, DefaultRoot;
+        internal readonly bool Remove, Check, Offline, SkipOda, DefaultRoot, Headless;
         internal Dependencies Deps;
         internal string Message;
 
-        internal Installer(string root, bool remove, bool check, bool offline = false, bool skipOda = false)
+        internal Installer(string root, bool remove, bool check, bool offline = false, bool skipOda = false, bool headless = false)
         {
             Root = Path.GetFullPath(root);
             DefaultRoot = String.Equals(Root, StandardRoot, StringComparison.OrdinalIgnoreCase);
@@ -34,6 +34,7 @@ namespace Wassim.Setup
             Check = check;
             Offline = offline;
             SkipOda = skipOda;
+            Headless = headless;
         }
 
         internal int Run(Action<int, string> progress)
@@ -117,7 +118,7 @@ namespace Wassim.Setup
         static int Main(string[] args)
         {
             string root = StandardRoot;
-            bool quiet = false, check = false, remove = false, offline = false, skipOda = false;
+            bool quiet = false, check = false, remove = false, offline = false, skipOda = false, headless = false;
             for (int i = 0; i < args.Length; i++)
             {
                 switch (args[i])
@@ -125,6 +126,7 @@ namespace Wassim.Setup
                     case "--quiet": quiet = true; break;
                     case "--offline": offline = true; break;
                     case "--skip-oda": skipOda = true; break;
+                    case "--headless": headless = true; break;
                     case "--check": check = true; break;
                     case "--remove": remove = true; break;
                     case "--install-root":
@@ -148,7 +150,7 @@ namespace Wassim.Setup
                 catch (AbandonedMutexException) { }
                 try
                 {
-                    var setup = new Installer(root, remove, check, offline, skipOda);
+                    var setup = new Installer(root, remove, check, offline, skipOda, headless);
                     if (quiet || check)
                     {
                         int result = setup.Run((n, s) => Console.WriteLine(s));

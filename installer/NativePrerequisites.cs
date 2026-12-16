@@ -76,7 +76,7 @@ namespace Wassim.Setup
         }
 
         // The caller has already verified the downloaded package size and SHA-256.
-        internal static int Install(string id, string path)
+        internal static int Install(string id, string path, bool headless = false)
         {
             string package = Path.GetFullPath(path);
             string ext = id == "oda" ? ".msi" : ".exe";
@@ -94,13 +94,13 @@ namespace Wassim.Setup
                 case "dialux":
                     if (ExistingDialux())
                         throw new InvalidOperationException("An existing DIALux evo installation was found. Setup will not replace it.");
-                    return InstallDialux(package);
+                    return InstallDialux(package, headless);
                 default:
                     throw new ArgumentException("Unknown prerequisite.", "id");
             }
         }
 
-        static int InstallDialux(string package)
+        static int InstallDialux(string package, bool headless)
         {
             // DIAL's silent setup INI, with the folder used by the MCP.
             // https://evo.support-en.dial.de/support/solutions/articles/9000063000
@@ -108,6 +108,10 @@ namespace Wassim.Setup
                 @"DIAL GmbH\DIALux");
             string text = "[SetupValues]\r\n%AppFolder%=" + folder +
                 "\r\n%AppShortcutFolderName%=DIALux evo\r\n%NoRestart%=1\r\n";
+            // DIAL documents this option for deployments without an OpenGL driver.
+            // Keep normal hardware checks enabled on interactive PCs.
+            if (headless) text += "%DontEnforceRequirements%=1\r\n";
+            text += "%LogFolder%=\"" + Path.GetDirectoryName(package) + "\"\r\n";
             string ini = Path.Combine(Path.GetDirectoryName(package), "silent-" + Guid.NewGuid().ToString("N") + ".ini");
             bool created = false;
             try

@@ -101,7 +101,7 @@ namespace Wassim.Setup
                                 InstalledCli = true;
                                 if (setup.DefaultRoot) RegisterCli(cli);
                             }
-                            else result = NativePrerequisites.Install(item.Id, package);
+                            else result = NativePrerequisites.Install(item.Id, package, setup.Headless);
                         }
                         if (result == 3010 || result == 1641)
                         {

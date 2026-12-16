@@ -17,7 +17,7 @@ jobs:
     runs-on: ${{ inputs.image }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
@@ -53,11 +53,18 @@ jobs:
 
           Write-Host 'Installing missing prerequisites and registering the MCP'
           $start = Get-Date
+          $previousPath = $env:Path
           try {
-              Invoke-SetupTest
+              # Exercise the real runtime download and installer on hosts with .NET preloaded.
+              # Setup refreshes PATH from the registry after the vendor setup completes.
+              $env:Path = ($previousPath.Split(';') | Where-Object {
+                  $_ -and !(Test-Path -LiteralPath (Join-Path $_ 'dotnet.exe'))
+              }) -join ';'
+              # The virtual machine has no accelerated OpenGL driver.
+              Invoke-SetupTest -Options @('--headless')
           } catch {
               Write-Host 'Checking vendor installation results'
-              $history = Join-Path $env:ProgramData 'DIAL GmbH\DIALux\SetupHistoryLog'
+              $history = Join-Path $env:ProgramData 'DIAL GmbH\DIALux\SetupHistory'
               if (Test-Path -LiteralPath $history) { Get-Content -LiteralPath $history -Tail 5 }
               Get-ChildItem -LiteralPath $env:TEMP -Filter '*.log' -File -Recurse -ErrorAction Ignore |
                   Where-Object { $_.LastWriteTime -gt $start -and $_.Name -match 'DIAL|[Ss]etup|[Ii]nstall' } |
@@ -65,8 +72,11 @@ jobs:
               Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$start; Level=2,3} -ErrorAction Ignore |
                   Where-Object { $_.Message -match 'DIALux|ODAFileConverter' } |
                   Select-Object -First 5 -Property ProviderName,Id,Message | Format-List | Out-Host
+              Get-ChildItem -Path "$env:TEMP\Wassim-setup-*\*" -File -ErrorAction Ignore |
+                  Where-Object { $_.Extension -in '.log', '.txt' } |
+                  ForEach-Object { Get-Content -LiteralPath $_.FullName -Tail 15 }
               throw
-          }
+          } finally { $env:Path = $previousPath }
           try {
               Invoke-SetupTest -Options @('--check')
               $codex = Join-Path $root 'dependencies\codex-0.178.0\codex.exe'

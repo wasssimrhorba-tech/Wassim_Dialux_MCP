@@ -1,0 +1,62 @@
+name: Sign and retest the preview 4 installer
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sigstore-preview-4
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: github.repository == 'wasssimrhorba-tech/Wassim_Dialux_MCP' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    env:
+      EXE: Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe
+      SHA256: 7f4fe0181fc6cafe9f758b28be6fd843250f0cf74cefc35e147afc6284a32cf2
+    steps:
+      # No checkout or execution of installer code with access to the OIDC token.
+      - name: Check the exact public release and Cosign v3.1.6
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --proto '=https' --silent --show-error \
+            -H 'Accept: application/octet-stream' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/890372670" -o "$EXE"
+          echo "$SHA256  $EXE" | sha256sum --check --strict
+          curl --fail --location --retry 3 --proto '=https' --silent --show-error \
+            https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64 -o cosign
+          echo '318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6  cosign' | sha256sum --check --strict
+          chmod +x cosign
+
+      - name: Sign the installer and verify this workflow's identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./cosign sign-blob --yes --bundle "$EXE.sigstore.json" "$EXE"
+          ./cosign verify-blob --bundle "$EXE.sigstore.json" \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+            --certificate-github-workflow-sha "$GITHUB_SHA" "$EXE"
+          echo "$SHA256  $EXE" | sha256sum --check --strict
+
+      - name: Save the detached signature for release verification
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-setup-sigstore
+          path: '*.exe.sigstore.json'
+          if-no-files-found: error
+          retention-days: 14
+
+  retest:
+    needs: sign
+    permissions:
+      contents: read
+    uses: ./.github/workflows/installer.yml
+    with:
+      package: release

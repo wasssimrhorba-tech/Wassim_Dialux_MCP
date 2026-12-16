@@ -5,6 +5,8 @@ description: Plan, audit, calculate, optimize, or document indoor lighting proje
 
 # DIALux evo MCP
 
+For local IES/LDT assignments, manufacturer CRI and native observer UGR, use [the installed extension guide](../../../INTEGRATION.md). Verify the saved margins, color data and all requested directions.
+
 Start at [the autonomy index](../../../docs/autonomy/index.md). Read [the workflow](../../../docs/autonomy/workflow.md) for the requested stage and [the engineering rules](../../../docs/autonomy/engineering.md) before comparing criteria. Use [runtime and recovery](../../../docs/autonomy/runtime.md) when making native calls. In this skill, a calculation means original DIALux output with an identified scene and surface.
 
 1. Inventory the authorized inputs first. Identify the latest corresponding DWG/EVO/results, check revision and calculation coverage, and combine missing information into one request. Prefer read-only evidence before opening a new project.

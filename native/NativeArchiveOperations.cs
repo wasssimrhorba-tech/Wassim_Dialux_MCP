@@ -55,15 +55,23 @@ internal static class NativeArchive
                     rooms = objects.OfType<ISpace>().Where(room => room.IsRoom).Select(room => new
                     {
                         id = room.ObjectId, name = room.ObjectName, room.HasWorkplane,
+                        workplane = room.HasWorkplane ? new
+                        {
+                            id = room.Workplane.ObjectId, height_m = room.Workplane.Height,
+                            margin_m = room.Workplane.Margin, area_m2 = room.Workplane.Area,
+                            user_defined_margin = room.Workplane.IsUserDefinedMargin
+                        } : null,
                         nativeRepresentationType = room.RepresentationParams.GetType().FullName,
                         origin_m = new[] { room.WorldCoordSys.Origin.X, room.WorldCoordSys.Origin.Y, room.WorldCoordSys.Origin.Z }
                     }).ToArray(),
+                    observers = ObserverOperations.Read(host),
                     luminaires = objects.OfType<ILuminaireElement>().Select(luminaire => new
                     {
                         id = luminaire.ObjectId, name = luminaire.ObjectName,
                         prototypeId = luminaire.Prototype.ObjectId,
                         prototypeIdentifier = luminaire.Prototype.UniqueIdentifier,
                         lightEmittingParts = luminaire.LightEmittingPartInstances.Count(),
+                        cri = luminaire.GetColorRenderingIndices().ToArray(), cct_k = luminaire.GetColorTemperatures().ToArray(),
                         nativeLuminaireFluxLm = luminaire.GetTotalLumFlux(),
                         position_m = new[] { luminaire.WorldCoordSys.Origin.X, luminaire.WorldCoordSys.Origin.Y, luminaire.WorldCoordSys.Origin.Z }
                     }).ToArray(),

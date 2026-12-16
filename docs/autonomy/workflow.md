@@ -22,7 +22,7 @@ Use the smallest stage that answers the request. Compute identity from input has
 1. Prefer native DXF over an avoidable reconversion and retain the original DWG revision. Inspect units and one independent known dimension before reconstructing rooms. Keep PDF extracted text/graphics as source evidence until geometry is calibrated against separate evidence.
 2. Validate one coordinated reference system across BIM inputs. DIALux evo 14.1 supports combining multiple IFC models using a shared basis in the desktop product. The MCP does not expose a qualified automated IFC import tool on that claim alone. If needed, use a verified manual import, then inspect the saved EVO.
 3. For STF, pass explicit geometry, dimension, workplane, maintenance and reflectance data. Verify imported room names, dimensions, elevations, openings and surfaces in DIALux. Check discrepancies before investing in a fixture layout.
-4. Use the lumen method to size a first design and create a grid only where appropriate. Verify exact product files, luminous dimensions, flux/power variants and orientation before native placement. Use the isolated helper only for its documented two-type vertical-down assignment; larger design scope needs a separately qualified path or manual setup.
+4. Use the lumen method to size a first design and create a grid only where appropriate. Verify exact product files, luminous dimensions, flux/power variants and orientation before native placement. The isolated helper supports [named IES and LDT sources](../../INTEGRATION.md) and the legacy IES pair for vertical-down fixtures. Other aiming needs a separately qualified path or manual setup.
 
 ## Calculation, optimization and export
 

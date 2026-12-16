@@ -12,8 +12,8 @@ import (
 )
 
 // The publisher-authored ANSI/IESNA LM-63-2002 text, sections 5.1-5.19,
-// section 6, and Annexes A, E and F are the parser's primary source. Other revisions and
-// LDT are rejected instead of being guessed from similar layouts.
+// section 6, and Annexes A, E and F are the IES parser's primary source.
+// EULUMDAT uses a separate positional reader.
 const PhotometrySpecification = "ANSI/IESNA LM-63-2002, sections 5.1-5.19, 6 and Annexes A, E and F; https://googlegroups.com/group/spot-users/attach/fc08f708af1f593d/IES.pdf?part=0.1"
 
 const maxPhotometryBytes = 16 << 20
@@ -25,10 +25,13 @@ const maxCandelaValues = 1_000_000
 // not a usable declaration of total luminaire flux.
 func InspectPhotometry(in PhotometryInput) (PhotometryResult, error) {
 	if strings.EqualFold(filepath.Ext(in.Path), ".ldt") {
-		return PhotometryResult{}, fmt.Errorf("LDT is unsupported: a primary-source-validated LDT parser is not available; provide IES LM-63-2002")
+		return inspectLDT(in)
 	}
 	if !strings.EqualFold(filepath.Ext(in.Path), ".ies") {
-		return PhotometryResult{}, fmt.Errorf("photometric source must be an .ies file in IES LM-63-2002 format")
+		return PhotometryResult{}, fmt.Errorf("photometric source must be an IES LM-63-2002 (.ies) or EULUMDAT (.ldt) file")
+	}
+	if in.LDTLampSet != 0 {
+		return PhotometryResult{}, fmt.Errorf("ldt_lamp_set applies only to EULUMDAT")
 	}
 	data, path, err := readPhotometryBytes(in.Path)
 	if err != nil {
@@ -40,11 +43,14 @@ func InspectPhotometry(in PhotometryInput) (PhotometryResult, error) {
 	}
 	out := PhotometryResult{
 		Path: path, SHA256: digest(data), Format: "IESNA:LM-63-2002", Provenance: PhotometrySpecification,
-		Manufacturer: metadata["MANUFAC"], Name: metadata["LUMINAIRE"], CatalogNumber: metadata["LUMCAT"],
+		Manufacturer: metadata["MANUFAC"], Name: metadata["LUMINAIRE"], CatalogNumber: metadata["LUMCAT"], TestID: metadata["TEST"],
 		Warnings: []string{
 			"Ra and CCT are not established by the LM-63 numeric data and are never inferred from the product name.",
 			"Luminous opening dimensions describe light emission geometry, not the physical housing.",
 		},
+	}
+	if metadata["TESTLAB"] == "" {
+		out.Warnings = append(out.Warnings, "The IES [TESTLAB] field is empty. The testing laboratory is unknown.")
 	}
 	if position, exists := metadata["LAMPPOSITION"]; exists {
 		pn := numberReader{data: []byte(position)}
@@ -185,6 +191,28 @@ func InspectPhotometry(in PhotometryInput) (PhotometryResult, error) {
 }
 
 func readPhotometryBytes(path string) ([]byte, string, error) {
+	data, absolute, err := readSourceBytes(path)
+	if err != nil {
+		return nil, "", err
+	}
+	lineLength := 0
+	for _, b := range data {
+		if b > 127 || (b < 32 && b != '\r' && b != '\n' && b != '\t') {
+			return nil, "", fmt.Errorf("LM-63 source must be ASCII text without control characters")
+		}
+		if b == '\n' {
+			lineLength = 0
+		} else {
+			lineLength++
+		}
+		if lineLength > 255 {
+			return nil, "", fmt.Errorf("LM-63 source exceeds the 256-character line limit including line ending")
+		}
+	}
+	return data, absolute, nil
+}
+
+func readSourceBytes(path string) ([]byte, string, error) {
 	if strings.TrimSpace(path) == "" {
 		return nil, "", fmt.Errorf("photometric file path is required")
 	}
@@ -213,20 +241,6 @@ func readPhotometryBytes(path string) ([]byte, string, error) {
 	}
 	if len(data) == 0 || len(data) > maxPhotometryBytes {
 		return nil, "", fmt.Errorf("photometric source must contain 1 to %d bytes", maxPhotometryBytes)
-	}
-	lineLength := 0
-	for _, b := range data {
-		if b > 127 || (b < 32 && b != '\r' && b != '\n' && b != '\t') {
-			return nil, "", fmt.Errorf("LM-63 source must be ASCII text without control characters")
-		}
-		if b == '\n' {
-			lineLength = 0
-		} else {
-			lineLength++
-		}
-		if lineLength > 255 {
-			return nil, "", fmt.Errorf("LM-63 source exceeds the 256-character line limit including line ending")
-		}
 	}
 	return data, absolute, nil
 }
@@ -259,7 +273,8 @@ func iesHeader(data []byte) (map[string]string, string, []byte, error) {
 		}
 		if strings.HasPrefix(line, "TILT=") {
 			for _, required := range []string{"TEST", "TESTLAB", "ISSUEDATE", "MANUFAC"} {
-				if strings.TrimSpace(metadata[required]) == "" {
+				// Some manufacturer files include [TESTLAB] with no value.
+				if value, present := metadata[required]; !present || (required != "TESTLAB" && strings.TrimSpace(value) == "") {
 					return nil, "", nil, fmt.Errorf("LM-63-2002 required keyword [%s] is missing or empty", required)
 				}
 			}

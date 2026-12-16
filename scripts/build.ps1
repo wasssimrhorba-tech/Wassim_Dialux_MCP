@@ -40,7 +40,7 @@ if (-not $GoOnly) {
 [void][IO.Directory]::CreateDirectory($output)
 Push-Location -LiteralPath $root
 try {
-    & $go build -o (Join-Path $output 'dialux-mcp.exe') './cmd/dialux-mcp'
+    & $go build -trimpath -o (Join-Path $output 'dialux-mcp.exe') './cmd/dialux-mcp'
     if ($LASTEXITCODE -ne 0) { throw "Go build failed with exit code $LASTEXITCODE." }
     if ($GoOnly) {
         Write-Output ('Built ' + (Join-Path $output 'dialux-mcp.exe'))
@@ -48,12 +48,15 @@ try {
     }
 
     # The project marks every vendor reference Private=false: use the installation in place.
-    & $dotnet build $project --configuration $Configuration --output $nativeOutput "-p:DialuxInstall=$DialuxInstall"
+    # Keep local debug paths out of portable release binaries.
+    $releaseFlags = @()
+    if ($Configuration -eq 'Release') { $releaseFlags = @('-p:DebugType=None', '-p:DebugSymbols=false') }
+    & $dotnet build $project --configuration $Configuration --output $nativeOutput "-p:DialuxInstall=$DialuxInstall" @releaseFlags
     if ($LASTEXITCODE -ne 0) { throw "Native helper build failed with exit code $LASTEXITCODE." }
 
     $sessionProject = Join-Path $root 'native-session\DialuxSessionBridge.csproj'
     $sessionOutput = Join-Path $output 'dialux-session'
-    & $dotnet build $sessionProject --configuration $Configuration --output $sessionOutput
+    & $dotnet build $sessionProject --configuration $Configuration --output $sessionOutput @releaseFlags
     if ($LASTEXITCODE -ne 0) { throw "In-process bridge build failed with exit code $LASTEXITCODE." }
 } finally {
     Pop-Location

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.0-preview.4
+
+- Inspect EULUMDAT LDT files alongside IES LM-63-2002. Assign named sources to vertical-down luminaires, with optional SHA-256 checks.
+- Preserve IES intensities while using a matching manufacturer LDT for missing CRI and color temperature. Reject conflicting data and expose the saved color values.
+- Carry tagged STF room margins into EVO. Check the saved workplane margin, height and area through native readback.
+- Calculate native directional UGR at named observer positions. Report each heading, coverage and maximum. Return stored observer settings on reopening the project.
+- Keep the 25-tool interface and legacy IES input mode. Include the [input guide](INTEGRATION.md) and schema verification script in the portable Windows x64 ZIP.
+
 ## v0.1.0-preview.3
 
 - Add `dialux_show_room_results` to switch to a room, expand its native workplane result, and return calculated illuminance and uniformity.

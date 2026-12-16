@@ -1,5 +1,7 @@
 # Wassim_Dialux_MCP
 
+**Windows x64 preview 4** supports manufacturer IES and LDT files, matched lamp color data and observer-specific UGR. See the [photometry and glare guide](INTEGRATION.md) for inputs and result fields.
+
 An independent Windows x64 [Model Context Protocol](https://modelcontextprotocol.io/) server for lighting design with DIALux evo 14.1. It reads CAD drawings and PDFs, checks design inputs, generates STF, and runs calculation, rendering and PDF export with the installed DIALux application.
 
 **Created and maintained by Wassim** for this independent edition.
@@ -31,7 +33,7 @@ For project intake, live inventory, qualification and safe optimization, use the
 
 ## Install on another laptop
 
-Download the Windows x64 ZIP from this repository's Releases and follow the [second-laptop setup guide](docs/SECOND-LAPTOP.md).
+Download the Windows x64 portable ZIP and its SHA-256 checksum from [Releases](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases). Follow the [second-computer setup guide](docs/SECOND-LAPTOP.md). The portable ZIP includes the compiled MCP server and both native helpers.
 
 ## Clone and build
 
@@ -124,11 +126,11 @@ The check also accepts `-Server <executable-path>` and `-TimeoutSeconds 30`. On 
 | `dialux_layout_luminaires` | Place a center-cell grid inside a room polygon and report its actual count |
 | `dialux_create_stf` | Write STF from explicit geometry, physical inputs, luminaire markers and columns |
 | `dialux_read_stf` | Read STF geometry, physical fields, markers and columns |
-| `dialux_inspect_photometry` | Inspect supplied IES LM-63-2002 data and file provenance |
+| `dialux_inspect_photometry` | Inspect supplied IES LM-63-2002 or EULUMDAT LDT data, lamp sets and file provenance |
 | `dialux_estimate_luminaires` | Estimate an initial quantity from sourced lumen-method inputs |
 | `dialux_check_results` | Compare supplied measurements with cited criteria and calculation-surface evidence, optionally recording a known French office task ID |
-| `dialux_prepare_native` | Import STF, set explicit site/time zone, optionally assign supported IES layouts and calculate, then save a new EVO |
-| `dialux_read_native` | Reopen EVO with original model and desktop archive readers and return actual site/fixture data |
+| `dialux_prepare_native` | Import STF with tagged margins, assign IES or LDT, apply matching lamp color data and calculate native workplanes and UGR observers in a new EVO |
+| `dialux_read_native` | Reopen EVO with the native readers and return site, room, workplane, luminaire CRI/CCT and observer settings |
 | `dialux_render_native` | Export original geometry or calculated false colors from saved EVO using `IView.MakeScreenshot` |
 | `dialux_session_start` | Start a dedicated original evo process with an in-process API bridge |
 | `dialux_session_call` | Discover and call original objects, use project transactions, export original views and PDF reports |
@@ -159,13 +161,13 @@ For DWG conversion, set `ODA_FILE_CONVERTER` to the ODA executable if automatic 
 
 [examples/building.json](examples/building.json) is a complete `dialux_create_stf` request with synthetic demonstration inputs. Its dimensions and physical values are not recommendations or recovered drawing measurements. The output parent directory must exist; replacing an existing STF requires `overwrite: true`.
 
-STF creates luminaire markers without assigned photometry. It cannot represent storey elevations or marginal zones: multiple floors are separated horizontally, with offsets and manual steps reported. Columns import as furniture; doors, windows and marginal zones require manual setup. The importer replaces a zero workplane with 0.85 m. See [the interoperability analysis](docs/rea-analysis.md) for further STF limits.
+STF creates luminaire markers without assigned photometry. This build transfers room margins from the MCP's tagged comments when preparing an EVO. Ordinary STF importers can ignore these comments. Multiple floors are separated horizontally. Columns import as furniture. Doors and windows require manual setup. The importer replaces a zero workplane with 0.85 m. See [the interoperability analysis](docs/rea-analysis.md) for further STF limits.
 
 ## Native integration
 
 `dialux_prepare_native` requires `stf_path`, a new `output_path`, `longitude_degrees`, `latitude_degrees`, `location` and a Windows `time_zone_id`. Geographic coordinates use degrees at the MCP boundary and radians in the native site object. The time zone is a serialized `TimeZoneInfo`, including its adjustment rules; north orientation is preserved rather than inferred. See [the location contract](docs/dialux-location-contract.md).
 
-Photometry assignment requires all three of `layout_path`, `downlight_ies_path` and `spotlight_ies_path`; `calculate: true` also requires them. The current helper supports the two-type, vertical-down layout described in [the native API contract](docs/dialux-automation-contract.md). It does not establish arbitrary aiming. Optional color temperature needs an explicit source. A native importer can derive a spectrum and display calculated/default CRI; that does not establish measured manufacturer CRI. Hypothetical geometry or photometry remains hypothetical after a successful calculation.
+For native calculations, supply `layout_path` and either the named `photometry` list or the original pair of IES inputs. Fixtures aim vertically down. Supply `observers` for directional UGR. See the [local input guide](INTEGRATION.md) for lamp data matching and verification. DIALux can display a default CRI when the file lacks color data. Check the declared value separately.
 
 The isolated host reports `execution_context: isolated_vendor_host` and owns a separate project graph and temporary workspace. It does not acquire an existing desktop project's objects. Saved archives use original model and desktop serializers; native readback uses the paired readers. Model loading, desktop opening, calculation, rendering and report export have separate readiness requirements.
 

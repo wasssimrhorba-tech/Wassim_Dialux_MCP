@@ -104,8 +104,8 @@ func TestMalformedPhotometry(t *testing.T) {
 			}
 		})
 	}
-	if _, err := InspectPhotometry(PhotometryInput{Path: "not-read.ldt"}); err == nil || !strings.Contains(err.Error(), "unsupported") {
-		t.Fatalf("LDT must be explicitly unsupported, got %v", err)
+	if _, err := InspectPhotometry(PhotometryInput{Path: "not-read.ldt"}); err == nil {
+		t.Fatal("inspection requires an existing LDT file")
 	}
 }
 

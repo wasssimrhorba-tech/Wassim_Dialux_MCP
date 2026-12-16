@@ -12,7 +12,7 @@
     "protocol_version": "2025-03-26",
     "version": "1.0.0"
   },
-  "tool_schema_sha256": "63659cda0e1435cf11be948f69588c536f2308d08f23b6b47ceab9c90b085225",
+  "tool_schema_sha256": "7236428245a8e71dc5b173f91ef10d03b8440ab1cb19a325c4c3584ea477ff71",
   "tool_sha256": {
     "dialux_check_export": "8023a075f7408ec1e702e9c9fdc7ab7ed1f03ec55c78a45279d124a716fe4ff8",
     "dialux_check_results": "90d4c0886246432a160b637f743d7fe67211a5763f6d2d48dc55b1af01160953",
@@ -22,13 +22,13 @@
     "dialux_estimate_luminaires": "8bd2dac829fbfeb09afe2d12cb7d259309f24abe029524f254ada3d3179e5ef2",
     "dialux_get_standard": "ba2c24582461dcf0d838320521f66e91ae176db26af3daf4aa1de5edffff0884",
     "dialux_inspect_pdf": "c15009c4e04c6244359476da421c92f078efab82c63f9ddc6de45da2ddce8472",
-    "dialux_inspect_photometry": "50136231155eee8db2b5fd01bae1652388e008b20a9239ba9133852586f9d254",
+    "dialux_inspect_photometry": "0713340859af3cf7422d4f1c863a1638561fad1e2dfe729a2575e13827149d5a",
     "dialux_layout_luminaires": "b19fa307ef042a8540d48f11edf1d5fce39e2c147df087b70e4fc0d9de3abcc9",
-    "dialux_prepare_native": "c0065698c693fd3ad818995a2f789dd3597ed3a525c7adae8ea9b9e26f01d445",
+    "dialux_prepare_native": "866c35d5053c34715ac45190196562faab17ab24e966af8567998c0e2ae71ddc",
     "dialux_project_snapshot": "e613cdf5fe2d43a7cbbf264b47851ce1b27ad7457acdc7ce1a18824f497f3155",
     "dialux_rank_candidates": "334331a72e58bd5f81f07447c85ab7000aef22093d118c56a8a14e82a12750ba",
     "dialux_read_export": "59b5f23051ad1ac5fb7bec04047dee3d82ce710bf81c808df6d61adf2c05aa6c",
-    "dialux_read_native": "c93488692bf989b25a8f0f3a7132c0cb1cc5b0954c9942a4650a84d75ae40ed4",
+    "dialux_read_native": "543179ecafeb00e9c95875766dba3d0dfd44745dfce5f348d851197f7473bb70",
     "dialux_read_plan": "a962451123efcfcad1e64663760584b19fcbcbe7008e4b57190c52c9cd348061",
     "dialux_read_stf": "253807608ec54c7f78c3d783e10b408dd6e992a054ac6a83ea65a71cd26cc2c7",
     "dialux_render_native": "6e317ed8614b5e856d63c9b3764b135183dc7384c9a49c7e6e84b0f0f080da15",
@@ -1229,13 +1229,17 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Read actual IES LM-63-2002 data, SHA256, candela tables and declared parameters. Never infer Ra or CCT from a name or interpret absolute-photometry -1 as output lumens.",
+      "description": "Inspect IES LM-63-2002 or EULUMDAT (.ldt) data, SHA-256, intensity tables and declared lamp parameters. Never infer Ra or CCT from a name or interpret absolute-photometry -1 as output lumens.",
       "execution": null,
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "ldt_lamp_set": {
+            "description": "One-based EULUMDAT lamp set to inspect, default 1",
+            "type": "integer"
+          },
           "path": {
-            "description": "Path to an IES LM-63-2002 photometric file; LDT is explicitly unsupported",
+            "description": "Path to an IES LM-63-2002 (.ies) or EULUMDAT (.ldt) file",
             "type": "string"
           },
           "tilt_path": {
@@ -1253,7 +1257,7 @@
         "additionalProperties": false,
         "properties": {
           "ballast_factor": {
-            "description": "Declared ballast factor, also applied to the returned candela matrix",
+            "description": "IES ballast factor or 1 for EULUMDAT",
             "type": "number"
           },
           "candela": {
@@ -1277,8 +1281,22 @@
             "type": "number"
           },
           "catalog_number": {
-            "description": "Catalog reference declared by LUMCAT",
+            "description": "Declared article number",
             "type": "string"
+          },
+          "color_temperature_k": {
+            "description": "Declared color temperature in kelvins for the selected LDT lamp set when numeric",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "cri": {
+            "description": "Declared color rendering index for the selected LDT lamp set when numeric",
+            "type": [
+              "null",
+              "number"
+            ]
           },
           "declared_lamp_flux_lm": {
             "description": "Number of lamps times declared lamp lumens; this is lamp flux, not luminaire output flux",
@@ -1292,7 +1310,7 @@
             "type": "string"
           },
           "horizontal_angles_deg": {
-            "description": "Validated horizontal measurement angles",
+            "description": "C-planes represented in candela rows, in file order including LDT symmetry wrapping",
             "items": {
               "type": "number"
             },
@@ -1309,7 +1327,7 @@
             ]
           },
           "lamp_count": {
-            "description": "Declared number of lamps",
+            "description": "Lamp count or absolute LDT emitter count",
             "type": "integer"
           },
           "lamp_position_deg": {
@@ -1322,6 +1340,94 @@
               "array"
             ]
           },
+          "ldt": {
+            "additionalProperties": false,
+            "description": "EULUMDAT equipment, geometry and measurement details",
+            "properties": {
+              "cct_text": {
+                "type": "string"
+              },
+              "conversion_factor": {
+                "type": "number"
+              },
+              "cri_text": {
+                "type": "string"
+              },
+              "declared_luminaire_flux_lm": {
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "declared_planes": {
+                "type": "integer"
+              },
+              "downward_flux_percent": {
+                "type": "number"
+              },
+              "emitting_heights_m": {
+                "description": "Emitting heights at C0, C90, C180, C270",
+                "items": {
+                  "type": "number"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "housing_dimensions_m": {
+                "description": "Width, length or diameter, height. A zero width denotes a round housing",
+                "items": {
+                  "type": "number"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "lamp_sets": {
+                "type": "integer"
+              },
+              "lamp_type": {
+                "type": "string"
+              },
+              "light_output_ratio_percent": {
+                "type": "number"
+              },
+              "measurement_tilt_deg": {
+                "type": "number"
+              },
+              "selected_set": {
+                "type": "integer"
+              },
+              "symmetry": {
+                "type": "integer"
+              },
+              "type": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "symmetry",
+              "declared_planes",
+              "lamp_sets",
+              "selected_set",
+              "lamp_type",
+              "cct_text",
+              "cri_text",
+              "housing_dimensions_m",
+              "emitting_heights_m",
+              "downward_flux_percent",
+              "light_output_ratio_percent",
+              "conversion_factor",
+              "measurement_tilt_deg"
+            ],
+            "type": [
+              "null",
+              "object"
+            ]
+          },
           "lumens_per_lamp": {
             "description": "Declared relative lamp lumens; absent for absolute photometry",
             "type": [
@@ -1330,7 +1436,7 @@
             ]
           },
           "luminous_dimensions_m": {
-            "description": "Width, length, height converted to meters; signed shape encodings preserved; not housing dimensions",
+            "description": "Emitting width, length or diameter, and C0 height in meters. LDT width 0 denotes circular. IES signed shape encodings preserved",
             "items": {
               "type": "number"
             },
@@ -1340,11 +1446,11 @@
             ]
           },
           "manufacturer": {
-            "description": "Manufacturer declared by MANUFAC, without inference",
+            "description": "Declared manufacturer or EULUMDAT manufacturer/database line",
             "type": "string"
           },
           "name": {
-            "description": "Description declared by LUMINAIRE, without inference",
+            "description": "Declared luminaire name",
             "type": "string"
           },
           "path": {
@@ -1356,7 +1462,7 @@
             "type": "integer"
           },
           "photometry_mode": {
-            "description": "absolute or relative according to lumens-per-lamp; absolute does not declare total flux",
+            "description": "Absolute or relative per the source format",
             "type": "string"
           },
           "provenance": {
@@ -1365,6 +1471,10 @@
           },
           "sha256": {
             "description": "SHA-256 of the original file bytes",
+            "type": "string"
+          },
+          "test_id": {
+            "description": "Declared test certificate identifier",
             "type": "string"
           },
           "tilt": {
@@ -1415,7 +1525,7 @@
             ]
           },
           "units": {
-            "description": "Declared dimension units: feet or meters",
+            "description": "Source units of length: feet, meters or millimeters",
             "type": "string"
           },
           "vertical_angles_deg": {
@@ -1621,16 +1731,17 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Build a real .evo project through the installed DIALux assemblies in an isolated Windows process: import STF, set explicit geographic coordinates and time zone, optionally assign supplied IES files and execute native calculation to return workplane illuminance grids. Does not operate menus or modify the current GUI project. Output must be new. The helper is tied to the verified installed DIALux build; hypothetical photometry remains hypothetical.",
+      "description": "Build a new EVO in an isolated Windows DIALux process. Import STF geometry and tagged workplane margins, set site coordinates and time zone, and optionally assign vertical-down IES or LDT photometry by layout position. Supply a matching lamp_data_ldt for manufacturer CRI and CCT missing from IES. With calculate enabled, return native workplane results and directional UGR for supplied observers. Leaves open GUI projects unchanged. Hypothetical data remains hypothetical.",
       "execution": null,
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "calculate": {
-            "description": "Execute DIALux native calculation after assigning all photometry; requires all three photometry inputs",
+            "description": "Run native DIALux calculation. Requires layout_path and assigned photometry.",
             "type": "boolean"
           },
           "downlight_ies_path": {
+            "description": "Legacy IES source for 90 degree fixtures, used with spotlight_ies_path and layout_path",
             "type": "string"
           },
           "latitude_degrees": {
@@ -1641,7 +1752,7 @@
             ]
           },
           "layout_path": {
-            "description": "Explicit original-layout JSON for the verified two-type photometry assignment path",
+            "description": "JSON file with luminaires matching STF positions. Each has id, position_m and vertical-down aim_m. Supply photometry_id for multiple sources. Optional observers go here or in the tool input.",
             "type": "string"
           },
           "location": {
@@ -1655,11 +1766,87 @@
               "number"
             ]
           },
+          "observers": {
+            "description": "Directional UGR calculation points. Specify observers here or in layout_path, never both. Enable calculate for results.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "azimuth_step_deg": {
+                  "description": "Horizontal UGR azimuth increment in degrees. Integer divisor of 360 between 1 and 180. Default 90.",
+                  "type": [
+                    "null",
+                    "integer"
+                  ]
+                },
+                "id": {
+                  "description": "Unique observer name",
+                  "type": "string"
+                },
+                "position_m": {
+                  "description": "Three coordinates [x, y, eye height] in metres",
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "position_m"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
           "output_path": {
             "description": "New .evo output; existing files are never replaced",
             "type": "string"
           },
+          "photometry": {
+            "description": "Manufacturer IES or LDT sources for layout_path. Use this list or the legacy pair of IES paths, never both.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "description": "Unique source ID referenced by luminaire photometry_id",
+                  "type": "string"
+                },
+                "lamp_data_ldt": {
+                  "description": "Optional matching manufacturer LDT for an IES source, providing declared lamp CRI and color temperature",
+                  "type": "string"
+                },
+                "lamp_data_sha256": {
+                  "description": "Optional expected SHA-256 of lamp_data_ldt as 64 hex digits",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Existing .ies or .ldt file. Relative paths resolve against project-root.",
+                  "type": "string"
+                },
+                "sha256": {
+                  "description": "Optional expected SHA-256 of the source file as 64 hex digits",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "path"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
           "spotlight_ies_path": {
+            "description": "Legacy IES source for 36 degree fixtures, used with downlight_ies_path and layout_path",
             "type": "string"
           },
           "stf_path": {
@@ -1926,7 +2113,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Load an existing .evo through the installed DIALux model, geometry and registered desktop archive readers in an isolated Windows process. Check required site maintenance/profile properties; return actual site, rooms, flux and positions. Does not call the running desktop instance or alter the source file. Reader success alone does not prove GUI rendering.",
+      "description": "Load an existing .evo through the installed DIALux model, geometry and registered desktop archive readers in an isolated Windows process. Read back the site, rooms, workplane heights, margins and areas, UGR observer definitions, luminaire positions, flux, CRI and CCT. Does not call the running desktop instance or alter the source file. Reader success alone does not prove GUI rendering.",
       "execution": null,
       "inputSchema": {
         "additionalProperties": false,

@@ -87,6 +87,8 @@ internal static class NativeCalculation
             workplanes.Add(new
             {
                 room_id = room.ObjectId, room_name = room.ObjectName, surface_id = surface.ObjectId,
+                height_m = surface.Height, margin_m = surface.Margin, area_m2 = surface.Area,
+                user_defined_margin = surface.IsUserDefinedMargin,
                 parameter = parameter.ResultType.ToString(),
                 native_statistics = new { minimum_lx = result.MinValue, average_lx = result.AverageValue, maximum_lx = result.MaxValue, uniformity_u0 = result.MeanUniformity },
                 result.PointCountX, result.PointCountY, result.NumValidPoints
@@ -102,6 +104,7 @@ internal static class NativeCalculation
             native_results_handle_id = nativeHandle.ObjectId,
             direct_only = options.CalcModeDirectOnly, default_mode = options.CalcModeDefault,
             native_light_textures = host.Module.GeometryMgr.HasLightTextures,
+            observers = ObserverOperations.Read(host,scene.ObjectId,geometry.DefaultContextId),
             workplanes,
             image_generation = "Use dialux_render_native; images are exported only by the original DIALux renderer."
         };

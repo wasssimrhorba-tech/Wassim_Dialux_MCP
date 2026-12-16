@@ -2,8 +2,9 @@ package lighting
 
 // PhotometryInput identifies the actual photometric file, never a product name.
 type PhotometryInput struct {
-	Path     string `json:"path" jsonschema:"Path to an IES LM-63-2002 photometric file; LDT is explicitly unsupported"`
-	TiltPath string `json:"tilt_path,omitempty" jsonschema:"Explicit path to the external TLT file named by TILT; required only for external tilt data"`
+	LDTLampSet int    `json:"ldt_lamp_set,omitempty" jsonschema:"One-based EULUMDAT lamp set to inspect, default 1"`
+	Path       string `json:"path" jsonschema:"Path to an IES LM-63-2002 (.ies) or EULUMDAT (.ldt) file"`
+	TiltPath   string `json:"tilt_path,omitempty" jsonschema:"Explicit path to the external TLT file named by TILT; required only for external tilt data"`
 }
 
 type TiltData struct {
@@ -15,25 +16,29 @@ type TiltData struct {
 }
 
 type PhotometryResult struct {
+	TestID              string      `json:"test_id,omitempty" jsonschema:"Declared test certificate identifier"`
+	CRI                 *float64    `json:"cri,omitempty" jsonschema:"Declared color rendering index for the selected LDT lamp set when numeric"`
+	ColorTemperatureK   *float64    `json:"color_temperature_k,omitempty" jsonschema:"Declared color temperature in kelvins for the selected LDT lamp set when numeric"`
+	LDT                 *LDTData    `json:"ldt,omitempty" jsonschema:"EULUMDAT equipment, geometry and measurement details"`
 	Path                string      `json:"path" jsonschema:"Absolute path of the inspected file"`
 	SHA256              string      `json:"sha256" jsonschema:"SHA-256 of the original file bytes"`
 	Format              string      `json:"format" jsonschema:"Validated photometric format and revision"`
 	Provenance          string      `json:"provenance" jsonschema:"Primary format specification and relevant sections"`
-	Manufacturer        string      `json:"manufacturer" jsonschema:"Manufacturer declared by MANUFAC, without inference"`
-	Name                string      `json:"name" jsonschema:"Description declared by LUMINAIRE, without inference"`
-	CatalogNumber       string      `json:"catalog_number,omitempty" jsonschema:"Catalog reference declared by LUMCAT"`
-	PhotometryMode      string      `json:"photometry_mode" jsonschema:"absolute or relative according to lumens-per-lamp; absolute does not declare total flux"`
-	LampCount           int         `json:"lamp_count" jsonschema:"Declared number of lamps"`
+	Manufacturer        string      `json:"manufacturer" jsonschema:"Declared manufacturer or EULUMDAT manufacturer/database line"`
+	Name                string      `json:"name" jsonschema:"Declared luminaire name"`
+	CatalogNumber       string      `json:"catalog_number,omitempty" jsonschema:"Declared article number"`
+	PhotometryMode      string      `json:"photometry_mode" jsonschema:"Absolute or relative per the source format"`
+	LampCount           int         `json:"lamp_count" jsonschema:"Lamp count or absolute LDT emitter count"`
 	LumensPerLamp       *float64    `json:"lumens_per_lamp,omitempty" jsonschema:"Declared relative lamp lumens; absent for absolute photometry"`
 	DeclaredLampFluxLM  *float64    `json:"declared_lamp_flux_lm,omitempty" jsonschema:"Number of lamps times declared lamp lumens; this is lamp flux, not luminaire output flux"`
 	InputPowerW         *float64    `json:"input_power_w,omitempty" jsonschema:"Positive declared total luminaire input watts, including ballast; absent when zero is declared"`
 	CandelaMultiplier   float64     `json:"candela_multiplier" jsonschema:"File multiplier applied to the returned candela matrix"`
-	BallastFactor       float64     `json:"ballast_factor" jsonschema:"Declared ballast factor, also applied to the returned candela matrix"`
+	BallastFactor       float64     `json:"ballast_factor" jsonschema:"IES ballast factor or 1 for EULUMDAT"`
 	PhotometricType     int         `json:"photometric_type" jsonschema:"1 is Type C, 2 is Type B, 3 is Type A"`
-	Units               string      `json:"units" jsonschema:"Declared dimension units: feet or meters"`
-	LuminousDimensionsM []float64   `json:"luminous_dimensions_m" jsonschema:"Width, length, height converted to meters; signed shape encodings preserved; not housing dimensions"`
+	Units               string      `json:"units" jsonschema:"Source units of length: feet, meters or millimeters"`
+	LuminousDimensionsM []float64   `json:"luminous_dimensions_m" jsonschema:"Emitting width, length or diameter, and C0 height in meters. LDT width 0 denotes circular. IES signed shape encodings preserved"`
 	VerticalAnglesDeg   []float64   `json:"vertical_angles_deg" jsonschema:"Validated vertical measurement angles"`
-	HorizontalAnglesDeg []float64   `json:"horizontal_angles_deg" jsonschema:"Validated horizontal measurement angles"`
+	HorizontalAnglesDeg []float64   `json:"horizontal_angles_deg" jsonschema:"C-planes represented in candela rows, in file order including LDT symmetry wrapping"`
 	Candela             [][]float64 `json:"candela" jsonschema:"Horizontal-major intensity matrix in candela after file multiplier and ballast factor, before tilt adjustment"`
 	LampPositionDeg     []float64   `json:"lamp_position_deg,omitempty" jsonschema:"Declared horizontal and vertical LAMPPOSITION angles; supersedes tilt geometry according to LM-63 Annex E"`
 	Tilt                *TiltData   `json:"tilt,omitempty" jsonschema:"Validated tilt data when supplied; no orientation is assumed"`

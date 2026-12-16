@@ -73,9 +73,9 @@ STF creates dummy luminaire types. They must be replaced with actual photometry 
 
 ## Supported photometry assignment
 
-Assignment requires `layout_path`, `downlight_ies_path` and `spotlight_ies_path` together. The current helper implements a constrained two-type, vertical-down assignment path. It matches each layout entry uniquely to an imported native fixture position and requires the target to lie vertically below it. It selects the first IES for `beam_angle_deg: 90` and the second for `beam_angle_deg: 36`; other beam values are rejected. It does not implement arbitrary aiming or infer optical properties from the beam label.
+Supply `layout_path` with a named `photometry` list of IES and/or LDT sources. The [local integration guide](../INTEGRATION.md) describes optional matching lamp color data, SHA-256 pins and directional UGR. The original `downlight_ies_path` and `spotlight_ies_path` pair remains available as a separate input mode. In this legacy mode, `beam_angle_deg` selects the first file at 90 or the second at 36.
 
-The layout JSON contains a `luminaires` array. Each entry provides `id`, `position_m`, `aim_m` and `beam_angle_deg`. Optional top-level `color_temperature_k` must have a nonblank `color_temperature_source` and satisfy the native valid range. Positions and targets are explicit inputs in metres, not values recovered automatically from photometry.
+Each entry in the layout's `luminaires` array provides `id`, `position_m`, `aim_m` and a `photometry_id` when multiple named sources are present. Match each native marker by position and aim vertically below it. Optional top-level `color_temperature_k` requires a nonblank `color_temperature_source`, a valid temperature and agreement with declared data.
 
 The helper invokes the original generic luminaire file reader through `LuminaireDataFactory`, constructs original prototypes and calls `ChangePrototype`. It retains supplied file identities and manufacturer text; absent vendor artwork remains absent. No catalog product identity is synthesized. The assignment path retains hypothetical-input provenance and does not establish measured product performance.
 

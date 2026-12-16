@@ -95,12 +95,12 @@ internal static partial class Program
             string timeZone = site.GetProperty("time_zone_id").GetString()
                 ?? throw new ArgumentException("time_zone_id must be a string.");
             bool calculate = site.TryGetProperty("calculate", out var calculateRequest) && calculateRequest.GetBoolean();
-            bool hasLayout = site.TryGetProperty("layout_path", out var layoutRequest);
-            bool hasDownlight = site.TryGetProperty("downlight_ies_path", out var downlightRequest);
-            bool hasSpotlight = site.TryGetProperty("spotlight_ies_path", out var spotlightRequest);
-            bool assignPhotometry = hasLayout || hasDownlight || hasSpotlight;
-            if ((calculate || assignPhotometry) && !(hasLayout && hasDownlight && hasSpotlight))
-                throw new ArgumentException("layout_path, downlight_ies_path and spotlight_ies_path are all required before native photometry assignment or calculation.");
+            bool hasLayout = site.TryGetProperty("layout_path", out _);
+            bool paired = site.TryGetProperty("downlight_ies_path", out _) && site.TryGetProperty("spotlight_ies_path", out _);
+            bool listed = site.TryGetProperty("photometry",out var files) && files.GetArrayLength()>0;
+            bool assignPhotometry = paired || listed;
+            if (hasLayout!=assignPhotometry || (calculate && !assignPhotometry) || paired && listed)
+                throw new ArgumentException("Use a layout and either photometry or both legacy IES paths for native calculations.");
             int timeout = site.TryGetProperty("calculation_timeout_seconds", out var timeoutRequest)
                 ? timeoutRequest.GetInt32() : 180;
             if (calculate && timeout <= 0)
@@ -108,10 +108,8 @@ internal static partial class Program
             Console.Error.WriteLine("Importing STF through the actual native DIALux project builder.");
             object imported = NativeProject.ImportStf(host, args[3]);
             object configuredSite = NativeProject.SetSite(host, longitude, latitude, label, timeZone);
-            object? photometry = assignPhotometry ? NativePhotometry.ApplyOriginalLayout(host,
-                layoutRequest.GetString() ?? throw new ArgumentException("layout_path must be a string."),
-                downlightRequest.GetString() ?? throw new ArgumentException("downlight_ies_path must be a string."),
-                spotlightRequest.GetString() ?? throw new ArgumentException("spotlight_ies_path must be a string.")) : null;
+            object? photometry = assignPhotometry ? NativePhotometry.ApplyLayout(host,site) : null;
+            ObserverOperations.Add(host,site);
             object? calculation = calculate ? NativeCalculation.Run(host, timeout) : null;
             Console.Error.WriteLine("Saving the actual DIALux project model and geometry.");
             object saved = NativeProject.Save(host, args[4]);

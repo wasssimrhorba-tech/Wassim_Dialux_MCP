@@ -16,6 +16,7 @@ internal static class NativeProject
         var source = new FileInfo(Path.GetFullPath(stfPath));
         if (!source.Exists || !source.Extension.Equals(".stf", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("An existing STF file is required.", nameof(stfPath));
+        var margins = StfMargins.Read(source.FullName);
         if (host.Module.ObjectMgr.InstanceObjects.OfType<IBuilding>().Any())
             throw new InvalidOperationException("Import requires the host's empty project; existing buildings are preserved.");
         if (!host.Module.ProjectMgr.Project.Sites.Any())
@@ -61,6 +62,7 @@ internal static class NativeProject
         if (importError != null) throw new InvalidOperationException("DIALux STF builder failed inside its transaction.", importError);
         if (!imported) throw new InvalidOperationException("DIALux's STF builder rejected the project: " + System.Text.Json.JsonSerializer.Serialize(messages));
         RequireSuccess(result, "STF import");
+        var appliedMargins = ApplyMargins(host, margins);
 
         var site = host.Module.ObjectMgr.InstanceObjects.OfType<ISite>().Single();
         var luminaires = host.Module.ObjectMgr.InstanceObjects.OfType<ILuminaireElement>().ToArray();
@@ -74,9 +76,48 @@ internal static class NativeProject
             buildings = host.Module.ObjectMgr.InstanceObjects.OfType<IBuilding>().Count(),
             rooms = host.Module.ObjectMgr.InstanceObjects.OfType<ISpace>().Count(),
             luminaireGroups = luminaires.Length,
+            workplane_margins = appliedMargins,
             photometry = "STF import creates native dummy luminaires; real photometry must be assigned before calculation.",
             messages
         };
+    }
+
+    private static object[] ApplyMargins(NativeHost host, Dictionary<string, double> margins)
+    {
+        if (margins.Count == 0) return [];
+        var rooms = host.Module.ObjectMgr.GetAllSpaces().Where(s => s.IsRoom)
+            .ToLookup(s => s.ObjectName, StringComparer.Ordinal);
+        var changes = margins.Select(pair =>
+        {
+            var matches = rooms[pair.Key].ToArray();
+            if (matches.Length != 1 || !matches[0].HasWorkplane)
+                throw new InvalidDataException($"No unique DIALux workplane for STF room '{pair.Key}'.");
+            var room = matches[0];
+            var plane = room.Workplane;
+            if (!plane.ValidateMargin(pair.Value))
+                throw new InvalidDataException($"DIALux rejected the {pair.Value} m workplane margin for '{pair.Key}'.");
+            return (room, requested: pair.Value, before: plane.Margin, height: plane.Height);
+        }).ToArray();
+
+        RequireSuccess(host.Module.ProjectMgr.Transact("Apply STF workplane margins", _ =>
+        {
+            foreach (var change in changes)
+                change.room.Workplane.Margin = change.requested;
+        }), "Workplane margin update");
+
+        return changes.Select(change =>
+        {
+            var plane = change.room.Workplane;
+            if (!double.IsFinite(plane.Margin) || Math.Abs(plane.Margin - change.requested) > 1e-6 ||
+                Math.Abs(plane.Height - change.height) > 1e-6 || !double.IsFinite(plane.Area) || plane.Area <= 0)
+                throw new InvalidDataException($"DIALux could not apply the requested workplane for '{change.room.ObjectName}'.");
+            return new
+            {
+                room_id = change.room.ObjectId, room_name = change.room.ObjectName, surface_id = plane.ObjectId,
+                previous_margin_m = change.before, requested_margin_m = change.requested,
+                margin_m = plane.Margin, height_m = plane.Height, area_m2 = plane.Area
+            };
+        }).ToArray();
     }
 
     public static object SetSite(NativeHost host, double longitudeDegrees, double latitudeDegrees,

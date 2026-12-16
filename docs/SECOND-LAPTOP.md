@@ -2,6 +2,12 @@
 
 Use Windows x64 with .NET 8 Desktop Runtime x64 and DIALux evo 14.1 assembly build `5.14.1.2`. Install ODA File Converter separately for DWG. No compiler is required for the portable ZIP.
 
+## Automatic setup for Codex
+
+Download the **windows-x64-setup.exe** asset from [preview 4](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/tag/v0.1.0-preview.4). Run it as your usual Windows user and restart Codex after it completes. See the [installer guide](../installer/README.md) for verification, prerequisites and troubleshooting. This completes setup for Codex.
+
+## Manual setup
+
 Download the **windows-x64-portable.zip** asset and its matching **.zip.sha256** from [Releases](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases). GitHub's automatic source archives contain source code only. From your download folder, verify the files in PowerShell before extracting them.
 
 ```powershell

@@ -2,6 +2,8 @@
 
 **Windows x64 preview 4** supports manufacturer IES and LDT files, matched lamp color data and observer-specific UGR. See the [photometry and glare guide](INTEGRATION.md) for inputs and result fields.
 
+The current installer is unsigned. Read the [Code signing policy](CODE_SIGNING.md) and [privacy policy](CODE_SIGNING.md#privacy-policy) before installation.
+
 An independent Windows x64 [Model Context Protocol](https://modelcontextprotocol.io/) server for lighting design with DIALux evo 14.1. It reads CAD drawings and PDFs, checks design inputs, generates STF, and runs calculation, rendering and PDF export with the installed DIALux application.
 
 **Created and maintained by Wassim** for this independent edition.

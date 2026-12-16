@@ -1,5 +1,7 @@
 # Automatic Windows setup for Codex
 
+Setup registers the MCP in Codex, may add the CLI to your user PATH and installs missing dependencies by default. Use `--offline` to prevent setup downloads. See the [Code signing policy](../CODE_SIGNING.md), [privacy policy](../CODE_SIGNING.md#privacy-policy) and [removal instructions](#removal-and-automation).
+
 Download the [Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe) from [preview 4](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/tag/v0.1.0-preview.4). This preview is unsigned. Compare the release checksum with `Get-FileHash .\Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe` in PowerShell.
 
 Run the EXE as your usual Windows user. Setup starts immediately. Allow the publisher installers to run when Windows requests administrator access. The MCP itself installs for the current user. Restart Codex after setup finishes. If setup supplied the CLI, start it from the displayed path or open a new terminal and run `codex`. Sign in when prompted.

@@ -24,11 +24,11 @@ namespace Wassim.Setup
         {
             var pending = new List<Download>();
             if (d.DotnetVersion == null) pending.Add(Download.Runtime);
-            if (d.DialuxExe == null) pending.Add(Download.Evo);
             if (d.CodexExe == null) pending.Add(Download.Cli);
             if (d.OdaExe == null && !skipOda &&
                 String.IsNullOrEmpty(Environment.GetEnvironmentVariable("ODA_FILE_CONVERTER")))
                 pending.Add(Download.Oda);
+            if (d.DialuxExe == null) pending.Add(Download.Evo);
             return pending;
         }
 
@@ -128,6 +128,7 @@ namespace Wassim.Setup
                         if (item == Download.Oda)
                         {
                             Warning = "DWG support unavailable. " + cause;
+                            report(end, Warning);
                             continue;
                         }
                         setup.Message = "Could not install " + item.Name + ". " + cause;

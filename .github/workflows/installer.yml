@@ -2,13 +2,19 @@ name: Windows installer integration test
 
 on:
   workflow_dispatch:
+    inputs:
+      image:
+        type: choice
+        description: Disposable Windows image
+        options: [windows-2022, windows-2025]
+        default: windows-2022
 
 permissions:
   contents: read
 
 jobs:
   install:
-    runs-on: windows-2025
+    runs-on: ${{ inputs.image }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +37,7 @@ jobs:
           $root = Join-Path $work 'Windows programs'
           $installed = Join-Path $root 'versions\0.1.0-preview.4'
           $server = Join-Path $installed 'bin\dialux-mcp.exe'
-          $setup = Join-Path $work 'Setup.exe'
+          $setup = Join-Path $work 'Wassim_Dialux_MCP-windows-x64-setup.exe'
           $zip = Join-Path $work 'portable.zip'
           New-Item -ItemType Directory -Path $work | Out-Null
           $url = 'https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-portable.zip'
@@ -46,7 +52,21 @@ jobs:
           }
 
           Write-Host 'Installing missing prerequisites and registering the MCP'
-          Invoke-SetupTest
+          $start = Get-Date
+          try {
+              Invoke-SetupTest
+          } catch {
+              Write-Host 'Checking vendor installation results'
+              $history = Join-Path $env:ProgramData 'DIAL GmbH\DIALux\SetupHistoryLog'
+              if (Test-Path -LiteralPath $history) { Get-Content -LiteralPath $history -Tail 5 }
+              Get-ChildItem -LiteralPath $env:TEMP -Filter '*.log' -File -Recurse -ErrorAction Ignore |
+                  Where-Object { $_.LastWriteTime -gt $start -and $_.Name -match 'DIAL|[Ss]etup|[Ii]nstall' } |
+                  Select-Object -First 12 -Property Name,Length | Format-Table | Out-Host
+              Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$start; Level=2,3} -ErrorAction Ignore |
+                  Where-Object { $_.Message -match 'DIALux|ODAFileConverter' } |
+                  Select-Object -First 5 -Property ProviderName,Id,Message | Format-List | Out-Host
+              throw
+          }
           try {
               Invoke-SetupTest -Options @('--check')
               $codex = Join-Path $root 'dependencies\codex-0.178.0\codex.exe'

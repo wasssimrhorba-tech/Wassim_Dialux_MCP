@@ -1,0 +1,99 @@
+name: Build, sign and test one-click setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected-sha:
+        type: string
+        required: true
+        description: SHA-256 of the independently built launcher
+
+permissions: {}
+
+concurrency:
+  group: verified-preview-4
+  cancel-in-progress: false
+
+env:
+  EXE: Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe
+  SHA256: ${{ inputs.expected-sha }}
+
+jobs:
+  build:
+    if: github.repository == 'wasssimrhorba-tech/Wassim_Dialux_MCP' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: windows-2022
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Build the launcher and check reproducibility
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:SHA256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid SHA-256.' }
+          $inner = Join-Path $env:RUNNER_TEMP 'setup.exe'
+          $url = 'https://api.github.com/repos/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/assets/890372670'
+          Invoke-WebRequest -Uri $url -Headers @{ Accept = 'application/octet-stream' } -OutFile $inner -MaximumRetryCount 2
+          & .\scripts\build-verified-setup.ps1 -SetupExe $inner -OutputDirectory .\launcher
+          $hash = (Get-FileHash ".\launcher\$env:EXE").Hash
+          if ($hash -ne $env:SHA256) { throw "Local and hosted build digests differ. Hosted SHA-256 $hash" }
+          python -X utf8 .\installer\test_verified_setup.py ".\launcher\$env:EXE" $inner .\installer\verified\setup.sigstore.json .\installer\verified\trusted_root.json
+          if ($LASTEXITCODE) { throw 'Launcher regression tests failed.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verified-setup
+          path: |
+            launcher/${{ env.EXE }}
+            launcher/${{ env.EXE }}.sha256
+            launcher/${{ env.EXE }}.notices.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      # Only the pinned Cosign tool runs in this job. Never execute the candidate here.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: verified-setup
+      - name: Sign the exact wrapper for optional independent verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SHA256" =~ ^[a-f0-9]{64}$ ]]
+          echo "$SHA256  $EXE" | sha256sum --check --strict
+          curl --fail --location --retry 3 --proto '=https' --silent --show-error \
+            https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64 -o cosign
+          echo '318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6  cosign' | sha256sum --check --strict
+          chmod +x cosign
+          ./cosign sign-blob --yes --bundle "$EXE.sigstore.json" "$EXE"
+          ./cosign verify-blob --bundle "$EXE.sigstore.json" \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+            --certificate-github-workflow-sha "$GITHUB_SHA" "$EXE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verified-setup-signature
+          path: '*.exe.sigstore.json'
+          if-no-files-found: error
+          retention-days: 14
+
+  retest:
+    needs: sign
+    permissions:
+      contents: read
+    uses: ./.github/workflows/installer.yml
+    with:
+      package: verified
+      verified-sha: ${{ inputs.expected-sha }}

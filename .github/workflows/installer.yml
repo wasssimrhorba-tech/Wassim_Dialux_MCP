@@ -9,6 +9,10 @@ on:
       image:
         type: string
         default: windows-2022
+      verified-sha:
+        type: string
+        description: Expected digest of the same-run verified launcher
+        default: ''
     outputs:
       candidate-id:
         value: ${{ jobs.install.outputs.candidate-id }}
@@ -49,8 +53,17 @@ jobs:
           name: windows-signed
           path: signed
 
+      - name: Retrieve the automatic verification launcher from this run
+        if: inputs.package == 'verified'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: verified-setup
+          path: verified
+
       - name: Build and test setup on a disposable Windows x64 runner
         shell: pwsh
+        env:
+          VERIFIED_SHA: ${{ inputs.verified-sha }}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
@@ -83,6 +96,17 @@ jobs:
               if ((Get-Content -LiteralPath "$setup.sha256" -Raw).Split(' ')[0] -ne (Get-FileHash $setup).Hash) {
                   throw 'The signed setup checksum does not match.'
               }
+          } elseif ($env:PACKAGE -eq 'verified') {
+              $setup = Join-Path "$env:GITHUB_WORKSPACE\verified" 'Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe'
+              if ($env:VERIFIED_SHA -cnotmatch '^[a-f0-9]{64}$' -or (Get-FileHash $setup).Hash -ne $env:VERIFIED_SHA) {
+                  throw 'Unexpected launcher digest.'
+              }
+              # Prove that setup works with just the EXE, without any adjacent files.
+              $standalone = New-Item -ItemType Directory -Path (Join-Path $work 'standalone')
+              Copy-Item -LiteralPath $setup -Destination $standalone.FullName
+              $setup = Join-Path $standalone.FullName (Split-Path $setup -Leaf)
+              & $setup --quiet --verify-only | Out-Host
+              if ($LASTEXITCODE) { throw 'Automatic verification failed.' }
           } elseif ($env:PACKAGE -eq 'release') {
               # Stable asset ID across staging and publication renames.
               $setup = Join-Path $work 'released-setup.exe'

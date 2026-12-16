@@ -33,7 +33,7 @@ For project intake, live inventory, qualification and safe optimization, use the
 
 ## Install on another laptop
 
-Run the [Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe) to check dependencies, install the MCP and configure Codex for the current Windows user. Restart Codex when setup finishes. [Installation and removal](installer/README.md) covers requirements, checksums and upgrades.
+Run the [Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe) to download and install missing dependencies, install the MCP and configure Codex for the current Windows user. Restart Codex when setup finishes. [Installation and removal](installer/README.md) covers requirements, checksums, offline setup and upgrades.
 
 For manual setup or another MCP client, use the [portable ZIP](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/tag/v0.1.0-preview.4) and the [second-computer setup guide](docs/SECOND-LAPTOP.md).
 

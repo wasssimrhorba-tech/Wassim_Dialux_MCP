@@ -34,7 +34,8 @@ jobs:
 
           $work = Join-Path $env:RUNNER_TEMP ('MCP setup ' + [guid]::NewGuid().ToString('N').Substring(0, 8))
           $env:CODEX_HOME = Join-Path $work 'Codex home'
-          $root = Join-Path $work 'Windows programs'
+          $root = Join-Path $env:LOCALAPPDATA 'Programs\Wassim_Dialux_MCP'
+          if (Test-Path -LiteralPath $root) { throw 'Expected an empty runner.' }
           $installed = Join-Path $root 'versions\0.1.0-preview.4'
           $server = Join-Path $installed 'bin\dialux-mcp.exe'
           $setup = Join-Path $work 'Wassim_Dialux_MCP-windows-x64-setup.exe'
@@ -47,7 +48,7 @@ jobs:
 
           function Invoke-SetupTest([string[]]$Options) {
               # Piping the WinForms executable makes PowerShell wait for its exit.
-              & $setup --quiet --install-root $root @Options | Out-Host
+              & $setup --quiet @Options | Out-Host
               if ($LASTEXITCODE -ne 0) { throw "Setup failed with code $LASTEXITCODE." }
           }
 
@@ -80,7 +81,12 @@ jobs:
           try {
               Invoke-SetupTest -Options @('--check')
               $codex = Join-Path $root 'dependencies\codex-0.178.0\codex.exe'
-              if (!(Test-Path -LiteralPath $codex -PathType Leaf)) {
+              if (Test-Path -LiteralPath $codex -PathType Leaf) {
+                  if ([Environment]::GetEnvironmentVariable('Path', 'User').Split(';') -notcontains (Split-Path $codex)) {
+                      throw 'Missing installed CLI directory in user PATH.'
+                  }
+                  Write-Host 'Verified Codex CLI installation and user PATH.'
+              } else {
                   $codex = (Get-Command codex.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
               }
               $entry = & $codex mcp get dialux --json | ConvertFrom-Json

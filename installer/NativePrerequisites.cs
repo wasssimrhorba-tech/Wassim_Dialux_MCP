@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32;
@@ -116,13 +117,19 @@ namespace Wassim.Setup
             bool created = false;
             try
             {
+                byte[] bytes = Encoding.Default.GetBytes(text);
                 using (var output = new FileStream(ini, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
                     created = true;
-                    byte[] bytes = Encoding.Default.GetBytes(text);
                     output.Write(bytes, 0, bytes.Length);
                 }
-                return Run(package, "\"/S:" + ini + "\"");
+                // Keep the verified response file read-only until elevated setup exits.
+                using (var input = new BinaryReader(File.OpenRead(ini)))
+                {
+                    if (!input.ReadBytes(bytes.Length + 1).SequenceEqual(bytes))
+                        throw new InvalidDataException("The DIALux setup settings changed.");
+                    return Run(package, "\"/S:" + ini + "\"");
+                }
             }
             finally
             {

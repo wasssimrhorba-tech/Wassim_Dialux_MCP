@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 namespace Wassim.Setup
@@ -46,6 +47,10 @@ namespace Wassim.Setup
             Environment.SetEnvironmentVariable("PATH", String.Join(";", paths.Distinct(StringComparer.OrdinalIgnoreCase)));
         }
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam,
+            string value, uint flags, uint milliseconds, out UIntPtr result);
+
         static void RegisterCli(string exe)
         {
             // Preserve unexpanded references and the original registry value type.
@@ -57,10 +62,13 @@ namespace Wassim.Setup
                 if (kind != RegistryValueKind.String && kind != RegistryValueKind.ExpandString)
                     throw new InvalidOperationException("Your user PATH has an unsupported type.");
                 var path = value as string ?? "";
-                if (!path.Split(';').Any(p => String.Equals(Environment.ExpandEnvironmentVariables(p).TrimEnd('\\'),
-                    folder, StringComparison.OrdinalIgnoreCase)))
-                    key.SetValue("Path", path + (path.Length > 0 && !path.EndsWith(";") ? ";" : "") + folder, kind);
+                if (path.Split(';').Any(p => String.Equals(Environment.ExpandEnvironmentVariables(p).TrimEnd('\\'),
+                    folder, StringComparison.OrdinalIgnoreCase))) return;
+                key.SetValue("Path", path + (path.Length > 0 && !path.EndsWith(";") ? ";" : "") + folder, kind);
             }
+            // Notify Explorer so terminals launched afterwards inherit the CLI directory.
+            UIntPtr ignored;
+            SendMessageTimeout(new IntPtr(0xffff), 0x001a, IntPtr.Zero, "Environment", 2, 1000, out ignored);
         }
 
         internal int Run()

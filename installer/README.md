@@ -1,16 +1,22 @@
-# Windows x64 setup for Codex
+# Automatic Windows setup for Codex
 
-Download [Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe) from [preview 4](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/tag/v0.1.0-preview.4). This preview is unsigned. The release includes a SHA-256 checksum. Compare it with the output of `Get-FileHash .\Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe` in PowerShell.
+Download the [Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe) from [preview 4](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/tag/v0.1.0-preview.4). This preview is unsigned. Compare the release checksum with `Get-FileHash .\Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe` in PowerShell.
 
-Run the EXE as your usual Windows user. Installation starts automatically. Setup checks the required components and links to the supplier's download page when one is missing. It does not install third-party software. After installing missing prerequisites, check again or reopen setup to refresh PATH. **Restart Codex after installation.** There is no need to extract the ZIP or run a registration command.
+Run the EXE as your usual Windows user. Setup starts immediately. Allow the publisher installers to run when Windows requests administrator access. The MCP itself installs for the current user. Restart Codex after setup finishes. If setup supplied the CLI, start it from the displayed path or open a new terminal and run `codex`. Sign in when prompted.
 
-| Component | Detection and purpose |
+## What setup installs
+
+Setup includes the original preview 4 MCP. It downloads missing prerequisites over HTTPS directly from the publishers and checks their size and SHA-256 before execution. The four downloads total about 758 MB if everything is missing. Vendor license terms apply. Existing compatible software is reused.
+
+| Component | Behavior |
 |---|---|
-| Windows x64 | Setup uses the Windows .NET Framework 4.8 runtime and does not require administrator rights. |
-| [DIALux evo 14.1](https://www.dialux.com/en-GB/download) | The launcher, engine and project factory must all match build `5.14.1.2`. Check this build explicitly when downloading. |
-| [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) | The first `dotnet.exe` found on PATH must be x64 and include .NET 8 desktop and core runtimes. Microsoft has ended support for .NET 8. This MCP preview still targets that version. |
-| [Codex](https://developers.openai.com/codex/cli/) | Setup looks for the native x64 CLI on PATH, in a supported npm layout, or inside the current user's installed Codex desktop app. |
-| [ODA File Converter](https://www.opendesign.com/guestfiles/oda_file_converter) | Optional for DWG input. DXF remains available without ODA. |
+| Windows x64 | Requires the Windows .NET Framework 4.8 runtime for the installer itself. |
+| [DIALux evo 14.1](https://www.dialux.com/en-GB/download/dialux-evo) | Installs build `5.14.1.2` if absent. An existing incompatible or incomplete installation stops the update because [DIAL's silent installer](https://evo.support-en.dial.de/support/solutions/articles/9000063000-is-a-silent-installation-of-our-dialux-evo-software-possible-) can remove a prior release. Resolve the version conflict before retrying. |
+| [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) | Downloads 8.0.34 if the required runtime is missing. The first `dotnet.exe` on PATH must be x64. Microsoft has ended support for .NET 8. This MCP preview still targets it. |
+| [Codex CLI](https://github.com/openai/codex/releases/tag/rust-v0.178.0) | Uses an existing x64 CLI or one bundled with the desktop app. Otherwise installs the 0.178.0 CLI and its helpers under `dependencies\codex-0.178.0` in the installation root. With the default root, setup appends the CLI folder to the user's PATH. The standalone CLI can register and run the MCP without the graphical desktop app. |
+| [ODA File Converter](https://www.opendesign.com/guestfiles/oda_file_converter) | Installs 27.11 for DWG by default. A missing or declined converter leaves DXF and other workflows available with a warning. An explicit `ODA_FILE_CONVERTER` setting takes priority. Correct an invalid override or remove it before retrying. |
+
+If a vendor changes a pinned download, setup refuses the new bytes. Obtain an updated setup or use the vendor's official installer and run setup again. The installer never requests a forced restart. If a prerequisite requires a reboot, restart Windows and rerun setup. Dependencies remain installed after removal or a later failure.
 
 ## What setup changes
 
@@ -26,11 +32,14 @@ Close active clients using this version before removal. In PowerShell, run the s
 
 | Option | Effect |
 |---|---|
-| `--check` | Check prerequisites and the embedded ZIP without installation. |
-| `--quiet` | Skip the GUI. Combine with `--check` or `--remove` for unattended operation. |
+| `--check` | Check prerequisites and the embedded ZIP without downloading or installing anything. |
+| `--offline` | Install only the MCP using dependencies already on this computer. |
+| `--skip-oda` | Leave out the optional ODA download. |
+| `--headless` | Use DIAL's silent installation option for virtual machines without an OpenGL driver. Desktop installs keep the vendor's hardware checks enabled by default. This option does not supply graphics drivers. |
+| `--quiet` | Suppress the setup window. Windows may still request elevation for vendor installers. |
 | `--install-root <absolute folder>` | Set the parent of the version directory. Supply the same root for removal. |
 
-Exit codes are 0 for success, 1 for an error, 2 for missing dependencies, 3 for setup already running, 4 for cancelled removal and 64 for a command-line error.
+Exit codes are 0 for success, 1 for an error, 2 for a missing or failed prerequisite, 3 for setup already running, 4 for cancellation, 64 for a command-line error and 3010 for restart required.
 
 ## Build and test
 

@@ -1,0 +1,109 @@
+name: Windows installer integration test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and test setup on a disposable Windows x64 runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $user = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+          if (![Environment]::Is64BitProcess -or $env:RUNNER_ARCH -ne 'X64' -or
+              !$user.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+              throw 'An elevated x64 hosted runner is required. Setup cannot request interactive approval here.'
+          }
+
+          $work = Join-Path $env:RUNNER_TEMP ('MCP setup ' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+          $env:CODEX_HOME = Join-Path $work 'Codex home'
+          $root = Join-Path $work 'Windows programs'
+          $installed = Join-Path $root 'versions\0.1.0-preview.4'
+          $server = Join-Path $installed 'bin\dialux-mcp.exe'
+          $setup = Join-Path $work 'Setup.exe'
+          $zip = Join-Path $work 'portable.zip'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $url = 'https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-portable.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip -MaximumRetryCount 2
+          # The builder rejects archives whose SHA-256 differs from the pinned release.
+          & .\scripts\build-installer.ps1 -PortableZip $zip -OutputPath $setup
+
+          function Invoke-SetupTest([string[]]$Options) {
+              # Piping the WinForms executable makes PowerShell wait for its exit.
+              & $setup --quiet --install-root $root @Options | Out-Host
+              if ($LASTEXITCODE -ne 0) { throw "Setup failed with code $LASTEXITCODE." }
+          }
+
+          Write-Host 'Installing missing prerequisites and registering the MCP'
+          Invoke-SetupTest
+          try {
+              Invoke-SetupTest -Options @('--check')
+              $codex = Join-Path $root 'dependencies\codex-0.178.0\codex.exe'
+              if (!(Test-Path -LiteralPath $codex -PathType Leaf)) {
+                  $codex = (Get-Command codex.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+              }
+              $entry = & $codex mcp get dialux --json | ConvertFrom-Json
+              $argv = @($entry.transport.args)
+              if (!$entry.enabled -or $entry.transport.type -ne 'stdio' -or $entry.transport.command -ne $server -or
+                  $argv.Count -ne 4 -or $argv[0] -ne '--project-root' -or $argv[1] -ne $installed -or
+                  $argv[2] -ne '--dialux-path' -or !(Test-Path -LiteralPath $argv[3] -PathType Leaf)) {
+                  throw 'Codex did not register the expected DIALux executable and launch arguments.'
+              }
+
+              $archive = [IO.Compression.ZipFile]::OpenRead($zip)
+              try {
+                  foreach ($file in $archive.Entries) {
+                      if (!$file.Name) { continue }
+                      $inputStream = $file.Open()
+                      try { $expected = (Get-FileHash -Algorithm SHA256 -InputStream $inputStream).Hash }
+                      finally { $inputStream.Dispose() }
+                      $actual = Get-FileHash -LiteralPath (Join-Path $installed $file.FullName) -Algorithm SHA256
+                      if ($actual.Hash -ne $expected) { throw "Installed file mismatch for $($file.FullName)." }
+                  }
+              } finally { $archive.Dispose() }
+
+              $doctor = & $server @argv --doctor | ConvertFrom-Json
+              if (!$doctor.dialux.installed -or $doctor.dialux.file_version -ne '5.14.1.2' -or
+                  $doctor.project_root -ne $installed -or $doctor.dialux.executable -ne $argv[3]) {
+                  throw 'The MCP doctor reported an unexpected DIALux build or installation path.'
+              }
+              $check = Join-Path $installed 'scripts\check-mcp-contract.ps1'
+              $contract = & $check -Mode Verify -DIALuxPath $argv[3] -TimeoutSeconds 90 | ConvertFrom-Json
+              if ($contract.status -ne 'compatible' -or !$contract.reviewed_build_matches -or
+                  $contract.tool_count -ne 25 -or !$contract.drift.matches) {
+                  throw 'The installed server failed the 25-tool contract check.'
+              }
+
+              $oda = Get-ChildItem -Path "$env:ProgramFiles\ODA\ODAFileConverter*\ODAFileConverter.exe" -File -ErrorAction SilentlyContinue |
+                  Select-Object -First 1
+              if (!$oda) { throw 'ODA File Converter was not installed.' }
+              Write-Host "ODA File Converter $($oda.VersionInfo.FileVersion) found."
+              $runtimes = & dotnet --list-runtimes
+              if (!($runtimes -match '^Microsoft\.WindowsDesktop\.App 8\.0\.') -or
+                  !($runtimes -match '^Microsoft\.NETCore\.App 8\.0\.')) {
+                  throw 'The .NET 8 desktop and core runtimes are required.'
+              }
+              $helper = Join-Path $installed 'bin\dialux-native\DialuxNativeHost.dll'
+              $native = & dotnet $helper bootstrap (Split-Path -Parent $argv[3]) (Join-Path $work 'Native project') | ConvertFrom-Json
+              if (!$native.projectCreated -or $native.vendorVersion -ne '5.14.1.2') {
+                  throw 'Native DIALux project bootstrap failed.'
+              }
+              Write-Host 'Verified the portable payload, Codex settings, 25 tools and native DIALux 5.14.1.2.'
+          } finally {
+              Invoke-SetupTest -Options @('--remove')
+          }
+          if (Test-Path -LiteralPath $server) { throw 'The server was not removed.' }
+          $servers = & $codex mcp list --json | ConvertFrom-Json
+          if ($servers | Where-Object { $_.name -eq 'dialux' }) { throw 'The Codex entry was not removed.' }
+          Write-Host 'Verified uninstallation and deregistration.'

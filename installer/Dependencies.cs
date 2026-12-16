@@ -12,12 +12,12 @@ namespace Wassim.Setup
     {
         internal string DialuxExe, DialuxVersion, DotnetVersion, CodexExe, OdaExe;
 
-        internal static Dependencies Detect()
+        internal static Dependencies Detect(string root)
         {
             var result = new Dependencies();
             result.FindDialux();
             result.DotnetVersion = FindDesktopRuntime();
-            result.CodexExe = FindCodex();
+            result.CodexExe = FindCodex() ?? CodexPackage.Find(root);
             result.OdaExe = FindOda();
             return result;
         }
@@ -187,6 +187,9 @@ namespace Wassim.Setup
             }
 
             // The desktop app bundles its CLI even when Explorer's PATH lacks it.
+            string standalone = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                @"Programs\OpenAI\Codex\bin\codex.exe");
+            if (IsX64(standalone)) return standalone;
             const string repository = @"SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages\";
             foreach (var package in Subkeys(@"HKCU\" + repository))
             {

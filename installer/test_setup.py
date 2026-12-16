@@ -32,9 +32,10 @@ def verify(installer, archive, work):
         return json.loads(result.stdout)
 
     setup("--check")
-    setup(expected=2, extra={"PATH": os.environ["WINDIR"] + r"\System32"})
+    setup("--check", expected=2, extra={"PATH": os.environ["WINDIR"] + r"\System32"})
+    setup("--offline", expected=2, extra={"PATH": os.environ["WINDIR"] + r"\System32"})
     assert not installed.exists() and not config.exists()
-    setup(extra={"ODA_FILE_CONVERTER": str(work / "missing-oda.exe")})
+    setup("--skip-oda", extra={"ODA_FILE_CONVERTER": str(work / "missing-oda.exe")})
     assert Path(active()["transport"]["command"]) == binary
     with zipfile.ZipFile(archive) as payload:
         for item in payload.namelist():

@@ -9,8 +9,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Wassim DIALux MCP")]
 [assembly: AssemblyDescription("Windows x64 setup for DIALux MCP and Codex")]
 [assembly: AssemblyVersion("0.1.0.4")]
-[assembly: AssemblyFileVersion("0.1.0.4")]
-[assembly: AssemblyInformationalVersion("0.1.0-preview.4")]
+[assembly: AssemblyFileVersion("0.1.4.2")]
+[assembly: AssemblyInformationalVersion("0.1.0-preview.4+setup.2")]
 
 namespace Wassim.Setup
 {
@@ -18,16 +18,22 @@ namespace Wassim.Setup
     {
         internal const string Build = "5.14.1.2";
         internal const string Version = "0.1.0-preview.4";
-        internal readonly string Folder;
-        internal readonly bool Remove, Check;
+        internal static readonly string StandardRoot = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Wassim_Dialux_MCP");
+        internal readonly string Root, Folder;
+        internal readonly bool Remove, Check, Offline, SkipOda, DefaultRoot;
         internal Dependencies Deps;
         internal string Message;
 
-        internal Installer(string root, bool remove, bool check)
+        internal Installer(string root, bool remove, bool check, bool offline = false, bool skipOda = false)
         {
-            Folder = Path.GetFullPath(Path.Combine(root, "versions", Version));
+            Root = Path.GetFullPath(root);
+            DefaultRoot = String.Equals(Root, StandardRoot, StringComparison.OrdinalIgnoreCase);
+            Folder = Path.Combine(Root, "versions", Version);
             Remove = remove;
             Check = check;
+            Offline = offline;
+            SkipOda = skipOda;
         }
 
         internal int Run(Action<int, string> progress)
@@ -35,23 +41,29 @@ namespace Wassim.Setup
             try
             {
                 progress(5, "Checking requirements");
-                Deps = Dependencies.Detect();
-                var missing = new List<string>();
-                if (!Remove && Deps.DialuxVersion != Build)
-                    missing.Add("DIALux evo 14.1 build " + Build +
-                        (Deps.DialuxVersion == null ? "" : " (found " + Deps.DialuxVersion + ")"));
-                if (!Remove && Deps.DotnetVersion == null) missing.Add(".NET 8 Desktop Runtime with x64 dotnet on PATH");
-                if (Deps.CodexExe == null) missing.Add("Codex for Windows or its x64 CLI");
-                if (missing.Count != 0)
-                {
-                    Message = "Required before setup can continue\r\n" + String.Join("\r\n", missing) +
-                        "\r\nInstall the missing software and check again.";
-                    return 2;
-                }
-
-                progress(22, "Verifying the Windows package");
+                Deps = Dependencies.Detect(Root);
+                progress(7, "Verifying the Windows package");
                 using (var payload = new Payload())
                 {
+                    var bootstrap = new Bootstrap(this, progress);
+                    if (!Remove && !Check && !Offline)
+                    {
+                        int result = bootstrap.Run();
+                        if (result != 0) return result;
+                    }
+                    var missing = new List<string>();
+                    if (!Remove && Deps.DialuxVersion != Build)
+                        missing.Add("DIALux evo 14.1 build " + Build +
+                            (Deps.DialuxVersion == null ? "" : " (found " + Deps.DialuxVersion + ")"));
+                    if (!Remove && Deps.DotnetVersion == null) missing.Add(".NET 8 Desktop Runtime with x64 dotnet on PATH");
+                    if (Deps.CodexExe == null) missing.Add("Codex for Windows or its x64 CLI");
+                    if (missing.Count != 0)
+                    {
+                        Message = "Required before setup can continue\r\n" + String.Join("\r\n", missing) +
+                            "\r\nInstall the missing software and check again.";
+                        return 2;
+                    }
+
                     if (Check)
                     {
                         Message = "Required dependencies and embedded package verified. " +
@@ -69,13 +81,13 @@ namespace Wassim.Setup
                         if (config.Changed) Message += " Restart Codex to refresh the server list.";
                         return 0;
                     }
-                    progress(40, "Installing preview 4");
+                    progress(74, "Installing preview 4");
                     bool fresh = payload.Install(Folder);
                     try
                     {
-                        progress(60, "Testing the DIALux MCP server");
+                        progress(84, "Testing the DIALux MCP server");
                         Probe.Server(Folder, Deps.DialuxExe);
-                        progress(83, "Configuring Codex");
+                        progress(92, "Configuring Codex");
                         config.Apply(false);
                     }
                     catch
@@ -84,8 +96,11 @@ namespace Wassim.Setup
                         throw;
                     }
                     progress(100, "Ready");
-                    Message = "Verified all 25 tools. Restart Codex to load the dialux server." +
-                        (Deps.OdaExe == null ? "\r\nInstall ODA File Converter for DWG input." : "") +
+                    Message = "Verified all 25 tools. " + (bootstrap.InstalledCli
+                        ? "Open the installed Codex CLI and sign in if prompted.\r\n" + Deps.CodexExe
+                        : "Restart Codex to load the dialux server.") +
+                        (bootstrap.Warning != null ? "\r\n" + bootstrap.Warning :
+                            Deps.OdaExe == null ? "\r\nDWG unavailable. Check ODA File Converter and ODA_FILE_CONVERTER." : "") +
                         (config.Backup == null ? "" : "\r\nPrevious settings backed up beside config.toml.");
                     return 0;
                 }
@@ -101,14 +116,15 @@ namespace Wassim.Setup
         [STAThread]
         static int Main(string[] args)
         {
-            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Programs", "Wassim_Dialux_MCP");
-            bool quiet = false, check = false, remove = false;
+            string root = StandardRoot;
+            bool quiet = false, check = false, remove = false, offline = false, skipOda = false;
             for (int i = 0; i < args.Length; i++)
             {
                 switch (args[i])
                 {
                     case "--quiet": quiet = true; break;
+                    case "--offline": offline = true; break;
+                    case "--skip-oda": skipOda = true; break;
                     case "--check": check = true; break;
                     case "--remove": remove = true; break;
                     case "--install-root":
@@ -132,7 +148,7 @@ namespace Wassim.Setup
                 catch (AbandonedMutexException) { }
                 try
                 {
-                    var setup = new Installer(root, remove, check);
+                    var setup = new Installer(root, remove, check, offline, skipOda);
                     if (quiet || check)
                     {
                         int result = setup.Run((n, s) => Console.WriteLine(s));

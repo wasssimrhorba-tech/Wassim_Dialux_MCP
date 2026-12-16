@@ -17,7 +17,8 @@ if ($code -notmatch 'const string Sha256 = "([a-f0-9]{64})";' -or (Get-FileHash 
     throw 'Use the exact published preview 4 portable ZIP.'
 }
 if (-not (Test-Path -LiteralPath $compiler)) { throw 'The x64 .NET Framework compiler was not found.' }
-$files = @('Setup.cs', 'SetupForm.cs', 'Dependencies.cs', 'CodexConfig.cs', 'Payload.cs', 'Probe.cs')
+$files = @('Setup.cs', 'SetupForm.cs', 'Dependencies.cs', 'CodexConfig.cs', 'Payload.cs', 'Probe.cs',
+    'Download.cs', 'CodexPackage.cs', 'NativePrerequisites.cs', 'Bootstrap.cs')
 $inputs = @($files | ForEach-Object { Join-Path $source $_ })
 & $compiler /nologo /noconfig /target:winexe /platform:x64 /optimize+ /debug- /langversion:5 /codepage:65001 /warnaserror+ `
     /reference:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll,System.IO.Compression.dll,System.Web.Extensions.dll `

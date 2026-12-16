@@ -197,7 +197,8 @@ namespace Wassim.Setup
             status.ForeColor = Ink;
             progress.Value = 0;
             details.Text = installer.Remove ? "Checking the current installation." :
-                "Setup will configure the dialux server in Codex for this Windows user. ODA is only needed for DWG files.";
+                installer.Offline ? "Offline setup will use existing dependencies." :
+                "Setup downloads and verifies missing components from their publishers. Windows may ask for administrator approval. Keep setup open until the checks finish.";
             try {
                 ExitCode = await Task.Run(() => installer.Run(Report));
                 details.Text = installer.Message ?? "";
@@ -214,13 +215,14 @@ namespace Wassim.Setup
             bool success = ExitCode == 0;
             status.ForeColor = success ? Teal : Warning;
             status.Text = success ? (installer.Remove ? "Removal complete" : "Installation complete") :
+                ExitCode == 3010 ? "Restart Windows" :
                 ExitCode == 2 ? "Check the missing requirements" : "Setup could not finish";
             if (success) progress.Value = 100;
             if (String.IsNullOrWhiteSpace(details.Text))
                 details.Text = success ? "Restart Codex to refresh the server list." : "Check the requirements and try again.";
             close.Enabled = true;
             action.Text = success ? "Open folder" : "Check again";
-            action.Visible = ExitCode == 2 || (success && !installer.Remove && Directory.Exists(installer.Folder));
+            action.Visible = ExitCode == 2 || ExitCode == 1 || (success && !installer.Remove && Directory.Exists(installer.Folder));
             AcceptButton = ExitCode == 2 ? action : close;
             (ExitCode == 2 ? action : close).Focus();
         }

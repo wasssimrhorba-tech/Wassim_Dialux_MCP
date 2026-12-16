@@ -1,6 +1,17 @@
 name: Windows installer integration test
 
 on:
+  workflow_call:
+    inputs:
+      package:
+        required: true
+        type: string
+      image:
+        type: string
+        default: windows-2022
+    outputs:
+      candidate-id:
+        value: ${{ jobs.install.outputs.candidate-id }}
   workflow_dispatch:
     inputs:
       image:
@@ -20,11 +31,23 @@ permissions:
 jobs:
   install:
     runs-on: ${{ inputs.image }}
-    timeout-minutes: 20
+    timeout-minutes: 30
+    outputs:
+      candidate-id: ${{ steps.upload.outputs.artifact-id }}
+    env:
+      SETUP_NAME: Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe
+      PACKAGE: ${{ inputs.package }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+
+      - name: Retrieve verified signed setup from this run
+        if: inputs.package == 'signed'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-signed
+          path: signed
 
       - name: Build and test setup on a disposable Windows x64 runner
         shell: pwsh
@@ -43,14 +66,24 @@ jobs:
           if (Test-Path -LiteralPath $root) { throw 'Expected an empty runner.' }
           $installed = Join-Path $root 'versions\0.1.0-preview.4'
           $server = Join-Path $installed 'bin\dialux-mcp.exe'
-          $setup = Join-Path $work 'Wassim_Dialux_MCP-windows-x64-setup.exe'
+          $setup = Join-Path $work $env:SETUP_NAME
           $zip = Join-Path $work 'portable.zip'
           New-Item -ItemType Directory -Path $work | Out-Null
           $url = 'https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-portable.zip'
           Invoke-WebRequest -Uri $url -OutFile $zip -MaximumRetryCount 2
           # The builder rejects archives whose SHA-256 differs from the pinned release.
           & .\scripts\build-installer.ps1 -PortableZip $zip -OutputPath $setup
-          if ('${{ inputs.package }}' -eq 'release') {
+          if ($env:PACKAGE -eq 'candidate') {
+              "CANDIDATE=$setup" >> $env:GITHUB_ENV
+              "PORTABLE_ZIP=$zip" >> $env:GITHUB_ENV
+              "CANDIDATE_SHA=$((Get-FileHash -LiteralPath $setup).Hash)" >> $env:GITHUB_ENV
+          } elseif ($env:PACKAGE -eq 'signed') {
+              $setup = Join-Path "$env:GITHUB_WORKSPACE\signed" $env:SETUP_NAME
+              & .\scripts\verify-signpath.ps1 -SignedFile $setup
+              if ((Get-Content -LiteralPath "$setup.sha256" -Raw).Split(' ')[0] -ne (Get-FileHash $setup).Hash) {
+                  throw 'The signed setup checksum does not match.'
+              }
+          } elseif ($env:PACKAGE -eq 'release') {
               # Stable asset ID across staging and publication renames.
               $setup = Join-Path $work 'released-setup.exe'
               $asset = 'https://api.github.com/repos/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/assets/890372670'
@@ -154,3 +187,48 @@ jobs:
           $servers = & $codex mcp list --json | ConvertFrom-Json
           if ($servers | Where-Object { $_.name -eq 'dialux' }) { throw 'The Codex entry was not removed.' }
           Write-Host 'Verified uninstallation and deregistration.'
+
+      - name: Check out the portable package sources at preview 4
+        if: inputs.package == 'candidate'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 2652c662356d5ac044e5ca9caf77c8a985fcabf5
+          path: payload-source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - if: inputs.package == 'candidate'
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+
+      - if: inputs.package == 'candidate'
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.102'
+
+      - name: Rebuild and compare the bundled MCP with the original tagged source
+        if: inputs.package == 'candidate'
+        shell: pwsh
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          '{"sdk":{"version":"10.0.102","rollForward":"disable"}}' | Set-Content -Encoding ascii global.json
+          & .\payload-source\scripts\build.ps1
+          & .\scripts\verify-preview-payload.ps1 -SourceDirectory .\payload-source -PortableZip $env:PORTABLE_ZIP
+          if ((Get-FileHash -LiteralPath $env:CANDIDATE).Hash -ne $env:CANDIDATE_SHA) {
+              throw 'The setup EXE changed after compilation.'
+          }
+
+      - name: Save only the tested installer for SignPath
+        if: inputs.package == 'candidate'
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-unsigned
+          path: ${{ env.CANDIDATE }}
+          if-no-files-found: error
+          retention-days: 7

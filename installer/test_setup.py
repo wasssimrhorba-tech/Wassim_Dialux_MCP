@@ -45,6 +45,19 @@ def verify(installer, archive, work):
     assert config.read_bytes() == original and not list(config.parent.glob("config.toml.*.bak"))
     print("PASS  Dependency handling, fresh install, identical payload and repeat install")
 
+    # The native scene graph needs a graphics-capable Windows desktop.
+    args = active()["transport"]["args"]
+    dialux = Path(args[args.index("--dialux-path") + 1])
+    helper = installed / "bin/dialux-native/DialuxNativeHost.dll"
+    proc = subprocess.run(
+        ["dotnet", helper, "bootstrap", dialux.parent, work / "Native project"],
+        capture_output=True, env=env, timeout=120,
+    )
+    assert proc.returncode == 0, (proc.returncode, proc.stdout, proc.stderr)
+    native = json.loads(proc.stdout)
+    assert native["projectCreated"] and native["vendorVersion"] == "5.14.1.2", native
+    print("PASS  Created a native project with the installed DIALux 5.14.1.2 host")
+
     example = r"""# Existing settings
 [mcp_servers.other]
 command = 'C:\Tools\example.exe'

@@ -43,6 +43,8 @@ Exit codes are 0 for success, 1 for an error, 2 for a missing or failed prerequi
 
 ## Build and test
 
+The Windows installer workflow runs on a disposable hosted VM without accelerated graphics. It exercises the real publisher installers, Codex registration, all 25 tool definitions, package integrity and removal. It runs DIALux setup with `--headless` and temporarily omits the preloaded .NET host from the process PATH to exercise the runtime installer. Native 3D project creation requires a graphics-capable Windows desktop. The local test below runs that check against the installed native host. Headless setup alone does not enable native 3D operations.
+
 The installer wraps the exact portable ZIP from preview 4. Use the Windows .NET Framework x64 compiler and PowerShell. Run these commands from the source repository, with the portable ZIP in the current directory. The optional integration tests require Python 3.11+, Codex CLI on PATH and an installed DIALux build. They isolate the test configuration and installation under a temporary directory.
 
 ```powershell

@@ -1,40 +1,50 @@
 # Code signing policy
 
-Preview 4 uses a **detached Sigstore signature** for the Windows setup EXE. Cosign checks that the exact file was signed by this repository's release workflow. The EXE has no embedded Windows Authenticode signature. Windows can still report an unknown publisher or display a SmartScreen warning.
-
 ## Verify the installer
 
-1. Download the [Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe) and its [Sigstore bundle](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe.sigstore.json) to the same folder. Keep both filenames unchanged.
-2. Download [Cosign 3.1.6 for Windows x64](https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-windows-amd64.exe) from the [official Sigstore release](https://github.com/sigstore/cosign/releases/tag/v3.1.6) into that folder. No installation or administrator rights are needed for verification.
-3. Open PowerShell in the download folder. The following commands check the verifier's SHA-256 before using it to verify the installer.
+**Download [the one-click Windows installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe) and open it.** The launcher verifies the embedded setup automatically before starting installation. No Cosign installation, PowerShell commands or additional files are required. A failed check stops setup before it downloads dependencies, installs the MCP or changes Codex.
+
+Windows may still show an unknown publisher or a SmartScreen warning. Sigstore verification does not provide Windows Authenticode trust. Keep Windows protections enabled and obtain the launcher from the [official GitHub release](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/tag/v0.1.0-preview.4).
+
+### What the launcher checks
+
+The [launcher source](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/tree/039d24aa95cf76a660313fd45f63332f37223c3e/installer/verified) uses [sigstore-go](https://github.com/sigstore/sigstore-go/releases/tag/v1.4.2) to check the exact preview 4 setup EXE against its signature. The verification runs locally with a pinned snapshot of the [Sigstore trust root](https://tuf-repo-cdn.sigstore.dev/targets/6494e21ea73fa7ee769f85f57d5a3e6a08725eae1e38c755fc3517c9e6bc0b66.trusted_root.json). It uses no live network lookup and installs no certificates.
+
+The checks cover the signed bytes, the GitHub Actions issuer, the exact [signing workflow and revision](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/blob/14a5b3b4c331cd5419faa62bb7c3e40cf86e7f6f/.github/workflows/sigstore.yml), the signing timestamp, certificate transparency and Rekor log evidence. The launcher checks the extracted file again and prevents it from being modified during execution. The setup program checks the size and SHA-256 of any prerequisite downloads.
+
+### Optional independent check of the launcher
+
+The built-in check protects the setup inside the launcher. A replacement launcher could skip its own checks. To authenticate the downloaded launcher itself before running any of its code, verify its separate signature with a trusted external tool. This step is optional for installation.
+
+1. Download the [launcher](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe) and the [matching signature](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe.sigstore.json) into one directory.
+2. If needed, put the official [Cosign 3.1.6 Windows x64 executable](https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-windows-amd64.exe) in that directory. The example checks its hash before use.
+3. From that directory, the following PowerShell commands verify the launcher against its exact build and signing workflow.
 
 ```powershell
-$exe = 'Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe'
+$exe = 'Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe'
 $verifier = '.\cosign-windows-amd64.exe'
 $expected = '0a5abb35f16b18266d6f3991cb69f8933c4449c1eafb475ae57bde554b273ddf'
 if ((Get-FileHash -LiteralPath $verifier -Algorithm SHA256 -ErrorAction Stop).Hash -ne $expected) {
     throw 'Unexpected Cosign download. Stop here.'
 }
 & $verifier verify-blob --bundle "$exe.sigstore.json" `
-  --certificate-identity 'https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/.github/workflows/sigstore.yml@refs/heads/main' `
+  --certificate-identity 'https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/.github/workflows/verified-setup.yml@refs/heads/main' `
   --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' `
-  --certificate-github-workflow-sha '14a5b3b4c331cd5419faa62bb7c3e40cf86e7f6f' $exe
+  --certificate-github-workflow-sha '039d24aa95cf76a660313fd45f63332f37223c3e' $exe
 if ($LASTEXITCODE -ne 0) { throw 'Verification failed. Do not run setup.' }
 ```
 
-Look for `Verified OK`. If verification fails, stop and check the download source, filenames and Cosign version. Keep Windows security protections enabled.
-
-The [SHA-256 file](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe.sha256) is also available for checking download integrity. Cosign verifies both the file contents and the signing identity.
+Expect `Verified OK`. If verification fails, stop and confirm the download source and filenames. The [launcher checksum](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe.sha256) and [third-party notices](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe.notices.txt) are also available.
 
 ## Scope
 
-The [signing workflow](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/blob/14a5b3b4c331cd5419faa62bb7c3e40cf86e7f6f/.github/workflows/sigstore.yml) downloads the existing setup from a fixed GitHub release asset and checks its pinned SHA-256 before signing. The separate bundle contains the signature, a short-lived certificate, a timestamp and a transparency log inclusion proof. The workflow signs the released bytes. For source and build details, see the [installer source](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/tree/0389af9427fc7ec6e696f0e952368063a760513c/installer) and the [independent payload comparison](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/actions/runs/49804088215).
+The [release workflow](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/actions/runs/49843467454) builds the launcher, compares the build with the independently supplied SHA-256 and signs it in a separate job. A clean Windows runner tests the same EXE on its own. The [original standalone setup](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/blob/6a8a89531a08dbdb36276c4a7c20ae5a9f1b55fc/CODE_SIGNING.md#verify-the-installer) remains available for existing links. That older EXE requires separate verification.
 
-The signature covers the complete installer, including the embedded MCP package derived from [FaintGhost/go-dialux-mcp](https://github.com/FaintGhost/go-dialux-mcp). The standalone portable ZIP, individual programs and separately downloaded prerequisites are outside the scope of this signature. Setup checks the size and SHA-256 of each prerequisite before running it.
+The signed installer includes the MCP package derived from [FaintGhost/go-dialux-mcp](https://github.com/FaintGhost/go-dialux-mcp). The standalone portable ZIP, individual programs and separately downloaded prerequisites are outside the scope of the launcher signature. The [payload comparison](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/actions/runs/49804088215) checks the embedded package against its source.
 
 ## Responsibilities
 
-The designated committer, reviewer and release approver is [@wasssimrhorba-tech](https://github.com/wasssimrhorba-tech). Changes from other contributors require maintainer review. The maintainer starts signing manually on `main`. The signing job uses a short-lived GitHub Actions identity and has no release write permission. The [Windows integration test](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/actions/runs/49840021314) runs separately against the same pinned EXE. Publication requires a successful signature check and tests on both a clean Windows runner and a graphics-capable desktop with DIALux.
+The designated committer, reviewer and release approver is [@wasssimrhorba-tech](https://github.com/wasssimrhorba-tech). Changes from other contributors require maintainer review. The maintainer starts signing manually on `main`. The signing job uses a short-lived GitHub Actions identity and has no release write permission. Publication requires signature checks and successful tests on both a clean Windows runner and a graphics-capable desktop with DIALux.
 
 The optional [SignPath workflow](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/actions/workflows/signpath.yml) is reserved for future Authenticode signing. SignPath Foundation has not signed this release. That workflow requires project approval, multi-factor authentication for GitHub and SignPath, and manual approval of each signing request. A different EXE requires a new signature bundle and checksum.
 

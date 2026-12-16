@@ -2,7 +2,9 @@
 
 Setup registers the MCP in Codex, may add the CLI to your user PATH and installs missing dependencies by default. Use `--offline` to prevent setup downloads. See the [Code signing policy](../CODE_SIGNING.md), [privacy policy](../CODE_SIGNING.md#privacy-policy) and [removal instructions](#removal-and-automation).
 
-Download the [Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe) and [Sigstore bundle](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe.sigstore.json) from [preview 4](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/tag/v0.1.0-preview.4). [Verify the detached signature with Cosign](../CODE_SIGNING.md#verify-the-installer) before running setup. The EXE has no embedded Authenticode signature, so Windows can still show an unknown publisher.
+**[Download the one-click Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe)**. This single file ends in `-verified-setup.exe`. It includes the signed setup and checks it automatically, even offline. Users need no separate signature file, Cosign installation or PowerShell commands. Internet access is required to fetch missing dependencies. Windows may still display an unknown publisher because the launcher has no Authenticode signature.
+
+If verification fails, setup stops before installing anything. Obtain a fresh copy from the [official release](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/tag/v0.1.0-preview.4). The [signature guide](../CODE_SIGNING.md#verify-the-installer) describes the checks and optional independent verification of the launcher itself.
 
 Run the EXE as your usual Windows user. Setup starts immediately. Allow the publisher installers to run when Windows requests administrator access. The MCP itself installs for the current user. Restart Codex after setup finishes. If setup supplied the CLI, start it from the displayed path or open a new terminal and run `codex`. Sign in when prompted.
 
@@ -34,6 +36,7 @@ Close active clients using this version before removal. In PowerShell, run the s
 
 | Option | Effect |
 |---|---|
+| `--verify-only` | Check the embedded setup and its Sigstore signature, then exit. Available on the verified launcher alone. May be combined with `--quiet`. |
 | `--check` | Check prerequisites and the embedded ZIP without downloading or installing anything. |
 | `--offline` | Install only the MCP using dependencies already on this computer. |
 | `--skip-oda` | Leave out the optional ODA download. |
@@ -41,9 +44,24 @@ Close active clients using this version before removal. In PowerShell, run the s
 | `--quiet` | Suppress the setup window. Windows may still request elevation for vendor installers. |
 | `--install-root <absolute folder>` | Set the parent of the version directory. Supply the same root for removal. |
 
-Exit codes are 0 for success, 1 for an error, 2 for a missing or failed prerequisite, 3 for setup already running, 4 for cancellation, 64 for a command-line error and 3010 for restart required.
+Exit codes are 0 for success, 1 for an error, 2 for a missing or failed prerequisite, 3 for setup already running, 4 for cancellation, 5 for failed embedded signature or digest verification, 64 for a command-line error and 3010 for restart required.
 
 ## Build and test
+
+### Verified launcher
+
+Maintainers can reproduce the release with Go 1.27.5 and PowerShell 7.2 or later on Windows x64. Place the [original setup 2 EXE](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe) in the repository root. Its exact bytes are required because the signature is tied to that file. The signed bundle and the pinned Sigstore trust root are in `installer/verified`. The build script stages the inputs separately, checks the signature policy, adds the Windows resources and runs the offline verification check.
+
+```powershell
+$inner = '.\Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe'
+.\scripts\build-verified-setup.ps1 -SetupExe $inner -OutputDirectory .\bin\verified
+$launcher = '.\bin\verified\Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe'
+python .\installer\test_verified_setup.py $launcher $inner .\installer\verified\setup.sigstore.json .\installer\verified\trusted_root.json
+```
+
+For a new setup version, validate its new bundle and trust material, update the pinned signing identity, revision and digests, and dispatch the verified setup workflow with the independent build hash. Keep the launcher and signature files from the same run together on the release.
+
+### Original installer
 
 The Windows installer workflow runs on a disposable hosted VM without accelerated graphics. It exercises the real publisher installers, Codex registration, all 25 tool definitions, package integrity and removal. It runs DIALux setup with `--headless` and temporarily omits the preloaded .NET host from the process PATH to exercise the runtime installer. Native 3D project creation requires a graphics-capable Windows desktop. The local test below runs that check against the installed native host. Headless setup alone does not enable native 3D operations.
 

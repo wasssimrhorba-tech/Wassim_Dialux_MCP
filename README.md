@@ -2,7 +2,7 @@
 
 **Windows x64 preview 4** supports manufacturer IES and LDT files, matched lamp color data and observer-specific UGR. See the [photometry and glare guide](INTEGRATION.md) for inputs and result fields.
 
-The preview 4 installer has a [detached Sigstore signature](CODE_SIGNING.md#verify-the-installer). Windows can still show an unknown publisher because the EXE has no Authenticode signature. Review the [Code signing policy](CODE_SIGNING.md) and [privacy policy](CODE_SIGNING.md#privacy-policy) before installation.
+**[Download the one-click Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe)** and open it. Setup verifies its embedded Sigstore signature automatically, installs missing dependencies and registers the MCP in Codex. No separate verifier, commands or signature download are needed. Windows can still show an unknown publisher. See the [Code signing policy](CODE_SIGNING.md) and [privacy policy](CODE_SIGNING.md#privacy-policy).
 
 An independent Windows x64 [Model Context Protocol](https://modelcontextprotocol.io/) server for lighting design with DIALux evo 14.1. It reads CAD drawings and PDFs, checks design inputs, generates STF, and runs calculation, rendering and PDF export with the installed DIALux application.
 
@@ -35,7 +35,7 @@ For project intake, live inventory, qualification and safe optimization, use the
 
 ## Install on another laptop
 
-Run the [Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-setup.exe) to download and install missing dependencies, install the MCP and configure Codex for the current Windows user. Restart Codex when setup finishes. [Installation and removal](installer/README.md) covers requirements, checksums, offline setup and upgrades.
+Run the [verified Windows x64 installer](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/download/v0.1.0-preview.4/Wassim_Dialux_MCP-v0.1.0-preview.4-windows-x64-verified-setup.exe) as the current Windows user. Restart Codex when setup finishes. [Installation and removal](installer/README.md) covers requirements, verification, offline setup and upgrades.
 
 For manual setup or another MCP client, use the [portable ZIP](https://github.com/wasssimrhorba-tech/Wassim_Dialux_MCP/releases/tag/v0.1.0-preview.4) and the [second-computer setup guide](docs/SECOND-LAPTOP.md).
 

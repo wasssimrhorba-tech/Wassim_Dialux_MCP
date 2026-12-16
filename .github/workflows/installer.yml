@@ -130,8 +130,22 @@ jobs:
                   !($runtimes -match '^Microsoft\.NETCore\.App 8\.0\.')) {
                   throw 'The .NET 8 desktop and core runtimes are required.'
               }
-              $helper = Join-Path $installed 'bin\dialux-native\DialuxNativeHost.dll'
-              $native = & dotnet $helper bootstrap (Split-Path -Parent $argv[3]) (Join-Path $work 'Native project') | ConvertFrom-Json
+              # The hosted GPU cannot initialize the native DIALux scene graph.
+              # Run a copy of the verified apphost with a test-only software OpenGL
+              # implementation. Leave the installed payload and system drivers alone.
+              $mesa = Join-Path $work 'mesa.7z'
+              $hostDir = Join-Path $work 'Native test'
+              New-Item -ItemType Directory -Path $hostDir | Out-Null
+              Copy-Item -Path "$installed\bin\dialux-native\*" -Destination $hostDir
+              $uri = 'https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z'
+              Invoke-WebRequest -Uri $uri -OutFile $mesa -MaximumRetryCount 2
+              if ((Get-FileHash $mesa).Hash -ne '64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1') {
+                  throw 'Unexpected software renderer archive.'
+              }
+              & 7z.exe e $mesa "-o$hostDir" 'x64/opengl32.dll' 'x64/libgallium_wgl.dll' | Out-Host
+              $env:GALLIUM_DRIVER = 'llvmpipe'
+              $helper = Join-Path $hostDir 'DialuxNativeHost.exe'
+              $native = & $helper bootstrap (Split-Path -Parent $argv[3]) (Join-Path $work 'Native project') | ConvertFrom-Json
               if (!$native.projectCreated -or $native.vendorVersion -ne '5.14.1.2') {
                   throw 'Native DIALux project bootstrap failed.'
               }

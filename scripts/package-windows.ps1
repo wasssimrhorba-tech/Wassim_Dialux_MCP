@@ -18,6 +18,7 @@ $files = @(
     'bin/dialux-session/DialuxSessionBridge.dll',
     'bin/dialux-session/DialuxSessionBridge.deps.json',
     'docs/SECOND-LAPTOP.md',
+    'docs/autonomy/compatibility.json',
     'docs/autonomy/mcp-contract.baseline.json',
     'scripts/check-mcp-contract.ps1',
     'examples/mcp.windows.json',

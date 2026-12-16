@@ -194,7 +194,10 @@ jobs:
         with:
           ref: 2652c662356d5ac044e5ca9caf77c8a985fcabf5
           path: payload-source
-          fetch-depth: 0
+          # The release EXE was built at this SHA before the preview 4 tag
+          # existed. Go embeds the nearest release tag in its build metadata.
+          fetch-depth: 5
+          fetch-tags: false
           persist-credentials: false
 
       - if: inputs.package == 'candidate'
@@ -217,7 +220,12 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           '{"sdk":{"version":"10.0.102","rollForward":"disable"}}' | Set-Content -Encoding ascii global.json
+          git -C payload-source fetch --no-tags origin refs/tags/v0.1.0-preview.3:refs/tags/v0.1.0-preview.3
+          if ((git -C payload-source rev-parse v0.1.0-preview.3) -ne 'd5906b4c5ff21914b323beb775139d37f88969d3') {
+              throw 'The expected version history is unavailable.'
+          }
           & .\payload-source\scripts\build.ps1
+          go version -m .\payload-source\bin\dialux-mcp.exe | Select-String '(^\s*mod\s+|vcs\.)'
           & .\scripts\verify-preview-payload.ps1 -SourceDirectory .\payload-source -PortableZip $env:PORTABLE_ZIP
           if ((Get-FileHash -LiteralPath $env:CANDIDATE).Hash -ne $env:CANDIDATE_SHA) {
               throw 'The setup EXE changed after compilation.'
